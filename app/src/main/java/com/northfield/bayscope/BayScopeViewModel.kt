@@ -601,32 +601,32 @@ class BayScopeViewModel(
     private fun setBanner(msg: String) {
         workState.update { it.copy(bannerMessage = msg) }
     }
-
-    private fun DiagnosticSessionEntity.toBackup() = BackupSessionRecord(
-        id = id,
-        vehicleId = vehicleId,
-        dtcCode = dtcCode,
-        dtcTitle = dtcTitle,
-        severity = severity,
-        stftB1Pct = stftB1Pct,
-        ltftB1Pct = ltftB1Pct,
-        coolantWarmC = coolantWarmC,
-        chargingV = chargingV,
-        healthScore = healthScore,
-        notes = notes,
-        createdAtEpochMs = createdAtEpochMs,
-    )
-
-    private fun BayInspectionEntity.toBackup() = BackupInspectionRecord(
-        id = id,
-        vehicleId = vehicleId,
-        mode = mode,
-        findingName = findingName,
-        severity = severity,
-        notes = notes,
-        createdAtEpochMs = createdAtEpochMs,
-    )
 }
+
+private fun DiagnosticSessionEntity.toBackup() = BackupSessionRecord(
+    id = id,
+    vehicleId = vehicleId,
+    dtcCode = dtcCode,
+    dtcTitle = dtcTitle,
+    severity = severity,
+    stftB1Pct = stftB1Pct,
+    ltftB1Pct = ltftB1Pct,
+    coolantWarmC = coolantWarmC,
+    chargingV = chargingV,
+    healthScore = healthScore,
+    notes = notes,
+    createdAtEpochMs = createdAtEpochMs,
+)
+
+private fun BayInspectionEntity.toBackup() = BackupInspectionRecord(
+    id = id,
+    vehicleId = vehicleId,
+    mode = mode,
+    findingName = findingName,
+    severity = severity,
+    notes = notes,
+    createdAtEpochMs = createdAtEpochMs,
+)
 
 class BayScopeViewModelFactory(private val application: BayScopeApplication) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
