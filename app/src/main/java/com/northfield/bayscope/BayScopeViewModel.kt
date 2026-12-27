@@ -219,6 +219,8 @@ class BayScopeViewModel(
             is BayScopeAction.SignInGoogle,
             BayScopeAction.SignOutGoogle,
             BayScopeAction.SyncGarageToCloud,
+            -> handleAiAndCloudAction(action)
+
             is BayScopeAction.SetThemeMode,
             is BayScopeAction.SetDynamicColor,
             is BayScopeAction.SetUseFahrenheit,
@@ -229,7 +231,7 @@ class BayScopeViewModel(
             BayScopeAction.RestorePurchases,
             BayScopeAction.RefreshPurchasesOnResume,
             BayScopeAction.ClearBanner,
-            -> handleProAndSettingsAction(action)
+            -> handleSettingsAndBillingAction(action)
         }
     }
 
@@ -289,7 +291,7 @@ class BayScopeViewModel(
         }
     }
 
-    private fun handleProAndSettingsAction(action: BayScopeAction) {
+    private fun handleAiAndCloudAction(action: BayScopeAction) {
         when (action) {
             is BayScopeAction.TriageDtcChanged ->
                 workState.update { it.copy(triageDtcInput = action.code.uppercase().take(6)) }
@@ -303,6 +305,12 @@ class BayScopeViewModel(
             BayScopeAction.SignOutGoogle ->
                 viewModelScope.launch { cloudSyncRepository.signOut() }
             BayScopeAction.SyncGarageToCloud -> syncGarageToCloud()
+            else -> Unit
+        }
+    }
+
+    private fun handleSettingsAndBillingAction(action: BayScopeAction) {
+        when (action) {
             is BayScopeAction.SetThemeMode ->
                 viewModelScope.launch { preferencesRepository.setThemeMode(action.mode) }
             is BayScopeAction.SetDynamicColor ->
