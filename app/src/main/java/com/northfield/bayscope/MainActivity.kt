@@ -204,7 +204,11 @@ private fun BayScopeTopBar(
         },
         actions = {
             Surface(
-                color = if (isPro) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = if (isPro) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
                 shape = MaterialTheme.shapes.small,
                 onClick = onOpenPaywall,
                 modifier = Modifier.padding(end = 12.dp).testTag("top_tier_badge"),
