@@ -46,10 +46,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.northfield.bayscope.BayScopeAction
 import com.northfield.bayscope.BayScopeUiState
 import com.northfield.bayscope.BuildConfig
+import com.northfield.bayscope.R
 import com.northfield.bayscope.data.ai.BayTriageResult
 import com.northfield.bayscope.data.cloud.CloudSyncState
 import com.northfield.bayscope.data.local.ThemeMode
@@ -81,7 +83,7 @@ fun BayTriageAndProScreen(
             cameraLauncher.launch(null)
         } else {
             onAction(BayScopeAction.TriagePhotoSelected(createSampleBayDiagnosticBitmap()))
-            onAction(BayScopeAction.ShowBanner("Camera permission denied — loaded sample bay image instead."))
+            onAction(BayScopeAction.ShowBanner(context.getString(R.string.banner_camera_denied)))
         }
     }
     val galleryLauncher = rememberLauncherForActivityResult(
@@ -93,7 +95,7 @@ fun BayTriageAndProScreen(
                 if (bmp != null) {
                     onAction(BayScopeAction.TriagePhotoSelected(bmp))
                 } else {
-                    onAction(BayScopeAction.ShowBanner("Could not decode selected image."))
+                    onAction(BayScopeAction.ShowBanner(context.getString(R.string.banner_image_decode_failed)))
                 }
             }
         }
@@ -125,7 +127,7 @@ fun BayTriageAndProScreen(
             onOpenPrivacy = {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_POLICY_URL))
                 runCatching { context.startActivity(intent) }.onFailure {
-                    onAction(BayScopeAction.ShowBanner("No browser available. Visit northfield-software-ltd privacy."))
+                    onAction(BayScopeAction.ShowBanner(context.getString(R.string.banner_no_browser_privacy)))
                 }
             },
         )
@@ -151,7 +153,9 @@ private fun ProTierSummaryCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (state.entitlement.isPro) "BAYSCOPE PRO ACTIVE" else "BAYSCOPE FREE TIER",
+                        text = stringResource(
+                            if (state.entitlement.isPro) R.string.triage_pro_active else R.string.triage_free_tier,
+                        ),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -165,7 +169,7 @@ private fun ProTierSummaryCard(
                     onClick = { onAction(BayScopeAction.OpenPaywall) },
                     modifier = Modifier.testTag("upgrade_pro_btn"),
                 ) {
-                    Text(if (state.entitlement.isPro) "Manage" else "Upgrade")
+                    Text(stringResource(if (state.entitlement.isPro) R.string.action_manage else R.string.action_upgrade))
                 }
             }
 
@@ -176,12 +180,12 @@ private fun ProTierSummaryCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Debug / Test Pro Preview",
+                        text = stringResource(R.string.debug_pro_preview_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Test Gemini 2.5 Flash triage, multi-vehicle fleet, and PDF brief locally.",
+                        text = stringResource(R.string.triage_debug_preview_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -211,21 +215,21 @@ private fun AiTriageCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "GEMINI 2.5 FLASH MULTIMODAL BAY TRIAGE",
+                text = stringResource(R.string.triage_ai_header),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
             OutlinedTextField(
                 value = state.triageDtcInput,
                 onValueChange = { onAction(BayScopeAction.TriageDtcChanged(it)) },
-                label = { Text("OBD-II Fault Code") },
+                label = { Text(stringResource(R.string.triage_dtc_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("triage_dtc_field"),
             )
             OutlinedTextField(
                 value = state.triageObservation,
                 onValueChange = { onAction(BayScopeAction.TriageObservationChanged(it)) },
-                label = { Text("Bay observation (e.g. soot on plug #2, coolant crust)") },
+                label = { Text(stringResource(R.string.triage_observation_label)) },
                 maxLines = 3,
                 modifier = Modifier.fillMaxWidth().testTag("triage_note_field"),
             )
@@ -236,24 +240,24 @@ private fun AiTriageCard(
                 OutlinedButton(onClick = onTakePhoto, modifier = Modifier.testTag("triage_camera_btn")) {
                     Icon(Icons.Default.CameraAlt, contentDescription = null)
                     Spacer(modifier = Modifier.padding(horizontal = 3.dp))
-                    Text("Camera")
+                    Text(stringResource(R.string.action_camera))
                 }
                 OutlinedButton(onClick = onPickGallery, modifier = Modifier.testTag("triage_gallery_btn")) {
                     Icon(Icons.Default.PhotoLibrary, contentDescription = null)
                     Spacer(modifier = Modifier.padding(horizontal = 3.dp))
-                    Text("Gallery")
+                    Text(stringResource(R.string.action_gallery))
                 }
                 OutlinedButton(
                     onClick = { onAction(BayScopeAction.TriagePhotoSelected(createSampleBayDiagnosticBitmap())) },
                     modifier = Modifier.testTag("triage_demo_photo_btn"),
                 ) {
-                    Text("Sample Bay Photo")
+                    Text(stringResource(R.string.triage_sample_photo_btn))
                 }
             }
             state.triagePhoto?.let { bmp ->
                 Image(
                     bitmap = bmp.asImageBitmap(),
-                    contentDescription = "Attached engine bay specimen photo",
+                    contentDescription = stringResource(R.string.triage_photo_cd),
                     modifier = Modifier.fillMaxWidth().height(130.dp),
                 )
             }
@@ -271,7 +275,7 @@ private fun AiTriageCard(
                     Icon(Icons.Default.AutoAwesome, contentDescription = null)
                     Spacer(modifier = Modifier.padding(horizontal = 4.dp))
                 }
-                Text(if (state.entitlement.isPro) "Run AI Bay Triage" else "Run AI Bay Triage (Pro)")
+                Text(stringResource(if (state.entitlement.isPro) R.string.triage_run_btn else R.string.triage_run_pro_btn))
             }
             state.triageResult?.let { result -> AiTriageResultBox(result = result) }
         }
@@ -331,24 +335,24 @@ private fun CloudSyncCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "OPTIONAL GARAGE CLOUD SYNC (TENANT LOCKED)",
+                text = stringResource(R.string.sync_section_header),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             when (val sync = state.cloudSync) {
                 is CloudSyncState.UnavailableUnprovisioned -> Text(
-                    text = "Cloud sync disabled in unprovisioned/offline build; local Room storage remains active.",
+                    text = stringResource(R.string.sync_unprovisioned_notice),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 is CloudSyncState.SignedOut -> {
                     Text(
-                        text = "Sign in optionally with Google to back up vehicles and logs to Firestore.",
+                        text = stringResource(R.string.sync_signed_out_prompt),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     OutlinedButton(onClick = onSignIn, modifier = Modifier.testTag("google_signin_btn")) {
-                        Text("Sign in with Google")
+                        Text(stringResource(R.string.sync_google_signin_btn))
                     }
                 }
                 is CloudSyncState.SignedIn -> {
@@ -361,9 +365,13 @@ private fun CloudSyncCard(
                         ) {
                             Icon(Icons.Default.CloudSync, contentDescription = null)
                             Spacer(modifier = Modifier.padding(horizontal = 3.dp))
-                            Text(if (sync.isSyncing) "Syncing..." else "Sync Now")
+                            Text(
+                                stringResource(
+                                    if (sync.isSyncing) R.string.sync_syncing_btn else R.string.sync_now_btn,
+                                ),
+                            )
                         }
-                        OutlinedButton(onClick = onSignOut) { Text("Sign Out") }
+                        OutlinedButton(onClick = onSignOut) { Text(stringResource(R.string.sync_sign_out_btn)) }
                     }
                 }
                 is CloudSyncState.Error -> {
@@ -372,7 +380,7 @@ private fun CloudSyncCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    OutlinedButton(onClick = onSignIn) { Text("Retry Google Sign-In") }
+                    OutlinedButton(onClick = onSignIn) { Text(stringResource(R.string.sync_retry_signin_btn)) }
                 }
             }
         }
@@ -393,7 +401,7 @@ private fun SettingsCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "WORKSHOP PREFERENCES",
+                text = stringResource(R.string.settings_header),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -413,7 +421,7 @@ private fun SettingsCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Material You Dynamic Color",
+                    text = stringResource(R.string.settings_dynamic_color),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f),
                 )
@@ -429,7 +437,7 @@ private fun SettingsCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Coolant Temperature in °F",
+                    text = stringResource(R.string.settings_coolant_fahrenheit),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f),
                 )
@@ -439,7 +447,7 @@ private fun SettingsCard(
                     modifier = Modifier.testTag("temp_unit_switch"),
                 )
             }
-            OutlinedButton(onClick = onOpenPrivacy) { Text("Privacy Policy") }
+            OutlinedButton(onClick = onOpenPrivacy) { Text(stringResource(R.string.settings_privacy_policy)) }
         }
     }
 }

@@ -1,13 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">BayScope</string>
-    <string name="tile_quick_dtc">بحث DTC سريع</string>
-    <string name="widget_name">حالة OBD-II BayScope</string>
-    <string name="widget_description">يعرض درجة سلامة السيارة، آخر رمز OBD-II تم فكه، وأزرار التشغيل السريع.</string>
-    <string name="shortcut_decode_short">فك رمز DTC</string>
-    <string name="shortcut_decode_long">فتح فاحص أخطاء OBD-II</string>
-    <string name="shortcut_atlas_short">أطلس المحرك</string>
-    <string name="shortcut_atlas_long">مقارن التسريب وشمعات الإشعال</string>
-    <string name="shortcut_triage_short">فرز الذكاء الاصطناعي</string>
-    <string name="shortcut_triage_long">تشغيل فحص Gemini لحيز المحرك</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" tools:locale="ar">BayScope</string>
+    <string name="tile_quick_dtc" tools:locale="ar">بحث سريع عن DTC</string>
+    <string name="widget_name" tools:locale="ar">حالة OBD-II لـ BayScope</string>
+    <string name="widget_description" tools:locale="ar">يعرض نقاط صحة السيارة النشطة، وآخر رمز OBD-II تم فك تشفيره، وأزرار التشغيل السريع.</string>
+    <string name="shortcut_decode_short" tools:locale="ar">فك تشفير DTC</string>
+    <string name="shortcut_decode_long" tools:locale="ar">فتح فك تشفير أعطال OBD-II</string>
+    <string name="shortcut_atlas_short" tools:locale="ar">أطلس Bay</string>
+    <string name="shortcut_atlas_long" tools:locale="ar">أداة مقارنة التسريب وشمعات الإشعال</string>
+    <string name="shortcut_triage_short" tools:locale="ar">فحص Bay بالذكاء الاصطناعي</string>
+    <string name="shortcut_triage_long" tools:locale="ar">تشغيل تصنيف صور Bay بواسطة Gemini</string>
+
+    <string name="nav_deck" tools:locale="ar">المنصة</string>
+    <string name="nav_atlas" tools:locale="ar">أطلس Bay</string>
+    <string name="nav_log" tools:locale="ar">سجل الورشة</string>
+    <string name="nav_triage" tools:locale="ar">الذكاء الاصطناعي وPro</string>
+    <string name="default_vehicle_bay" tools:locale="ar">ورشة العمل الرئيسية</string>
+    <string name="tier_badge_pro" tools:locale="ar">PRO</string>
+    <string name="tier_badge_free" tools:locale="ar">FREE</string>
+
+    <string name="osc_plausibility_header" tools:locale="ar">معقولية رسم الذبذبات</string>
+    <string name="osc_health_score_fmt" tools:locale="ar">%1$d / 100</string>
+    <string name="osc_b1_trim_fmt" tools:locale="ar">إجمالي ضبط B1: %1$s</string>
+    <string name="osc_ect_slope_fmt" tools:locale="ar">ميل ECT: %1$s</string>
+    <string name="widget_brand_caps" tools:locale="ar">BAYSCOPE</string>
+    <string name="widget_health_fmt" tools:locale="ar">%1$d/100</string>
+
+    <string name="paywall_title" tools:locale="ar">ورشة BayScope Pro</string>
+    <string name="paywall_subtitle" tools:locale="ar">فتح تصنيف صور حجرة المحرك بواسطة Gemini 2.5 Flash، وتتبع الأساطيل متعددة المركبات، وملفات PDF لتسليم الميكانيكي، النسخ الاحتياطي المشفر لجراج Google.</string>
+    <string name="paywall_restore_purchases" tools:locale="ar">استعادة المشتريات</string>
+    <string name="action_close" tools:locale="ar">إغلاق</string>
+    <string name="paywall_pending_notice" tools:locale="ar">عملية الشراء على Google Play معلقة بانتظار التسوية. سيتم إلغاء قفل Pro تلقائيًا بمجرد التأكيد.</string>
+    <string name="paywall_best_value" tools:locale="ar">أفضل قيمة</string>
+    <string name="debug_pro_preview_title" tools:locale="ar">تصحيح / اختبار معاينة Pro</string>
+    <string name="paywall_debug_preview_desc" tools:locale="ar">محاكاة ميزات Pro دون اتصال بالإنترنت ودون إتمام الدفع في متجر Play.</string>
+
+    <string name="canvas_fluid_wheel_header" tools:locale="ar">عجلة لزوجة وألوان السوائل الدائرية</string>
+    <string name="canvas_fluid_wheel_cd" tools:locale="ar">عجلة تسريب السوائل التفاعلية، تم تحديد %1$s</string>
+    <string name="canvas_spark_plug_header" tools:locale="ar">أداة مطابقة عوازل وأقطاب شمعات الإشعال</string>
+    <string name="canvas_spark_plug_cd" tools:locale="ar">مقارنة أقطاب شمعات الإشعال تعرض %1$s</string>
+
+    <string name="deck_section_header" tools:locale="ar">فك تشفير SAE J2012 OBD-II</string>
+    <string name="deck_dtc_input_label" tools:locale="ar">أدخل رمز العطل (مثال: P0171, C0035, U0100)</string>
+    <string name="deck_clear_dtc_cd" tools:locale="ar">مسح رمز العطل</string>
+    <string name="deck_offline_j2012_note" tools:locale="ar">تم فك التشفير بدون اتصال بالإنترنت عبر مواصفات هيكل SAE J2012.</string>
+    <string name="deck_driveability_fmt" tools:locale="ar">قابلية القيادة: %1$s</string>
+    <string name="deck_likely_causes_header" tools:locale="ar">الأسباب الجذرية المحتملة</string>
+    <string name="deck_verification_steps_header" tools:locale="ar">خطوات التحقق في الورشة</string>
+    <string name="deck_freeze_frame_focus_fmt" tools:locale="ar">تركيز لقطة التجميد: %1$s</string>
+    <string name="ff_section_header" tools:locale="ar">مختبر معقولية لقطة التجميد</string>
+    <string name="ff_stft_b1" tools:locale="ar">ضبط وقود قصير المدى البنك 1</string>
+    <string name="ff_ltft_b1" tools:locale="ar">ضبط وقود طويل المدى البنك 1</string>
+    <string name="ff_coolant_temp" tools:locale="ar">درجة حرارة سائل التبريد بعد الاحماء</string>
+    <string name="ff_alternator_voltage" tools:locale="ar">جهد شحن الدينامو</string>
+    <string name="ff_dual_bank_toggle" tools:locale="ar">مقارنة الضبط للبنكين V6/V8</string>
+    <string name="ff_ltft_b2" tools:locale="ar">ضبط وقود طويل المدى البنك 2</string>
+    <string name="session_log_to_fmt" tools:locale="ar">تسجيل الجلسة إلى %1$s</string>
+    <string name="session_default_bay_caps" tools:locale="ar">ورشة العمل</string>
+    <string name="session_note_label" tools:locale="ar">ملاحظة الأعراض أو الاختبار (اختياري)</string>
+    <string name="session_save_btn" tools:locale="ar">حفظ لقطة التشخيص</string>
+
+    <string name="atlas_section_header" tools:locale="ar">أطلس التآكل البصري لحجرة المحرك</string>
+    <string name="atlas_save_inspection_btn" tools:locale="ar">تسجيل الفحص البصري في الجراج</string>
+    <string name="atlas_leak_profile_header" tools:locale="ar">ملف التسريب</string>
+    <string name="atlas_common_origins_header" tools:locale="ar">نقاط المنشأ الشائعة</string>
+    <string name="atlas_action_fmt" tools:locale="ar">الإجراء: %1$s</string>
+    <string name="atlas_deposit_diagnosis_header" tools:locale="ar">تشخيص الرواسب</string>
+    <string name="atlas_linked_dtcs_header" tools:locale="ar">رموز OBD-II المرتبطة (انقر للفك)</string>
+    <string name="atlas_repair_steps_header" tools:locale="ar">خطوات التحقق والإصلاح</string>
+    <string name="atlas_belt_wear_header" tools:locale="ar">شجرة تآكل السيور</string>
+    <string name="atlas_visual_cue_fmt" tools:locale="ar">الإشارة البصرية: %1$s</string>
+    <string name="atlas_root_cause_fmt" tools:locale="ar">السبب الجذري: %1$s</string>
+
+    <string name="log_filter_label" tools:locale="ar">تصفية الجلسات حسب الرمز أو الملاحظة</string>
+    <string name="log_section_header" tools:locale="ar">سجل أساطيل الجراج وتسليم العمل</string>
+    <string name="log_add_vehicle" tools:locale="ar">إضافة مركبة</string>
+    <string name="log_add_vehicle_pro" tools:locale="ar">إضافة مركبة (Pro)</string>
+    <string name="log_pro_recurring_header" tools:locale="ar">ارتباط الأعطال المتكررة PRO</string>
+    <string name="log_exports_header" tools:locale="ar">صادرات تسليم الميكانيكي</string>
+    <string name="log_export_text" tools:locale="ar">ملاحظة نصية</string>
+    <string name="log_export_csv" tools:locale="ar">سجل CSV</string>
+    <string name="log_export_pdf" tools:locale="ar">ملف PDF للتسليم</string>
+    <string name="log_export_pdf_pro">PDF (Pro)</string>
+    <string name="log_export_json" tools:locale="ar">نسخ احتياطي JSON</string>
+    <string name="log_empty_sessions" tools:locale="ar">لا توجد جلسات تشخيص محفوظة بعد. قم بفك تشفير رمز عطل في منصة الأوامر وانقر فوق حفظ.</string>
+    <string name="log_visual_checks_header" tools:locale="ar">فحوصات الأطلس البصري</string>
+    <string name="log_delete_session_cd" tools:locale="ar">حذف الجلسة</string>
+    <string name="log_delete_inspection_cd" tools:locale="ar">حذف الفحص</string>
+    <string name="dialog_delete_session_title" tools:locale="ar">حذف جلسة التشخيص؟</string>
+    <string name="dialog_delete_session_body" tools:locale="ar">ؤدي هذا إلى إزالة لقطة العطل المحفوظة من السجل المحلي الخاص بك.</string>
+    <string name="action_delete" tools:locale="ar">حذف</string>
+    <string name="action_cancel" tools:locale="ar">إلغاء</string>
+    <string name="dialog_add_vehicle_title" tools:locale="ar">إضافة مركبة للجراج</string>
+    <string name="dialog_vehicle_name_label" tools:locale="ar">اسم الورشة / المركبة</string>
+    <string name="dialog_vehicle_make_label" tools:locale="ar">الصانع والطراز (مثال: Civic Si)</string>
+    <string name="dialog_vehicle_year_label" tools:locale="ar">سنة الطراز</string>
+    <string name="dialog_vehicle_engine_label" tools:locale="ar">المحرك / الفئة (اختياري)</string>
+    <string name="dialog_vehicle_odo_label" tools:locale="ar">عداد الأميال</string>
+    <string name="dialog_save_vehicle_btn" tools:locale="ar">حفظ المركبة</string>
+    <string name="dialog_json_backup_title" tools:locale="ar">نسخ احتياطي / استعادة جراج JSON</string>
+    <string name="dialog_json_backup_hint" tools:locale="ar">انسخ JSON للنسخ الاحتياطي، أو الصق حمولة JSON لـ BayScope (بحد أقصى 1 ميجابايت) للاستعادة.</string>
+    <string name="dialog_restore_json_btn" tools:locale="ar">استعادة JSON</string>
+
+    <string name="banner_camera_denied" tools:locale="ar">تم رفض إذن الكاميرا — تم تحميل صورة عينة للورشة بدلاً من ذلك.</string>
+    <string name="banner_image_decode_failed" tools:locale="ar">تعذر فك تشفير الصورة المحددة.</string>
+    <string name="banner_no_browser_privacy" tools:locale="ar">لا يوجد متصفح متاح. تفضل بزيارة سياسة خصوصية northfield-software-ltd.</string>
+    <string name="triage_pro_active" tools:locale="ar">BAYSCOPE PRO مفعل</string>
+    <string name="triage_free_tier" tools:locale="ar">إصدار BAYSCOPE المجاني</string>
+    <string name="action_manage" tools:locale="ar">إدارة</string>
+    <string name="action_upgrade" tools:locale="ar">ترقية</string>
+    <string name="triage_debug_preview_desc" tools:locale="ar">اختبار تصنيف Gemini 2.5 Flash، وأسطول المركبات المتعددة، وملخص PDF محلياً.</string>
+    <string name="triage_ai_header" tools:locale="ar">تصنيف حجرة المحرك متعدد الوسائط بواسطة GEMINI 2.5 FLASH</string>
+    <string name="triage_dtc_label" tools:locale="ar">رمز عطل OBD-II</string>
+    <string name="triage_observation_label" tools:locale="ar">ملاحظة الورشة (مثال: سخام على شمعة الإشعال رقم 2، قشور سائل التبريد)</string>
+    <string name="action_camera" tools:locale="ar">الكاميرا</string>
+    <string name="action_gallery" tools:locale="ar">المعرض</string>
+    <string name="triage_sample_photo_btn" tools:locale="ar">صورة عينة للورشة</string>
+    <string name="triage_photo_cd" tools:locale="ar">صورة عينة حجرة المحرك المرفقة</string>
+    <string name="triage_run_btn" tools:locale="ar">تشغيل تصنيف Bay بالذكاء الاصطناعي</string>
+    <string name="triage_run_pro_btn" tools:locale="ar">تشغيل تصنيف Bay بالذكاء الاصطناعي (Pro)</string>
+    <string name="sync_section_header" tools:locale="ar">مزامنة سحابة الجراج الاختيارية (مقفل للمستأجر)</string>
+    <string name="sync_unprovisioned_notice" tools:locale="ar">تم تعطيل المزامنة السحابية في الإصدار غير المزود/غير المتصل بالإنترنت؛ يظل تخزين Room المحلي نشطاً.</string>
+    <string name="sync_signed_out_prompt" tools:locale="ar">قم بتسجيل الدخول اختيارياً باستخدام Google للنسخ الاحتياطي للمركبات والسجلات إلى Firestore.</string>
+    <string name="sync_google_signin_btn" tools:locale="ar">تسجيل الدخول باستخدام Google</string>
+    <string name="sync_syncing_btn" tools:locale="ar">جاري المزامنة...</string>
+    <string name="sync_now_btn" tools:locale="ar">مزامنة الآن</string>
+    <string name="sync_sign_out_btn" tools:locale="ar">تسجيل الخروج</string>
+    <string name="sync_retry_signin_btn" tools:locale="ar">إعادة محاولة تسجيل الدخول بـ Google</string>
+    <string name="settings_header" tools:locale="ar">تفضيلات الورشة</string>
+    <string name="settings_dynamic_color" tools:locale="ar">الألوان الديناميكية Material You</string>
+    <string name="settings_coolant_fahrenheit" tools:locale="ar">درجة حرارة سائل التبريد بالفهرنهايت (°F)</string>
+    <string name="settings_privacy_policy" tools:locale="ar">سياسة الخصوصية</string>
 </resources>

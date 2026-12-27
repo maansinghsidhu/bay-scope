@@ -37,9 +37,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.northfield.bayscope.R
 import com.northfield.bayscope.domain.FluidLeakProfile
 import com.northfield.bayscope.domain.SparkPlugCondition
 import com.northfield.bayscope.ui.theme.BayBrandAmber
@@ -82,7 +84,7 @@ fun FluidLeakWheelComparator(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "RADIAL FLUID-COLOR & VISCOSITY WHEEL",
+                    text = stringResource(R.string.canvas_fluid_wheel_header),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -147,13 +149,14 @@ private fun FluidWheelCanvas(
     val sweepAngle = 360f / fluids.size.toFloat()
     val outlineColor = MaterialTheme.colorScheme.outline
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val wheelCd = stringResource(R.string.canvas_fluid_wheel_cd, selectedFluid.name)
 
     Canvas(
         modifier = Modifier
             .size(230.dp)
             .testTag("fluid_leak_wheel_canvas")
             .semantics {
-                contentDescription = "Interactive fluid leak wheel, selected ${selectedFluid.name}"
+                contentDescription = wheelCd
             }
             .pointerInput(fluids) {
                 detectTapGestures { offset ->
@@ -297,6 +300,7 @@ fun SparkPlugVisualComparator(
     val haptics = LocalHapticFeedback.current
     val selected = conditions.firstOrNull { it.id == selectedId } ?: conditions.first()
     val shellMetal = MaterialTheme.colorScheme.onSurfaceVariant
+    val plugCd = stringResource(R.string.canvas_spark_plug_cd, selected.name)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -312,7 +316,7 @@ fun SparkPlugVisualComparator(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "SPARK-PLUG INSULATOR & ELECTRODE MATCHER",
+                    text = stringResource(R.string.canvas_spark_plug_header),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -323,7 +327,7 @@ fun SparkPlugVisualComparator(
                         .height(176.dp)
                         .testTag("spark_plug_canvas")
                         .semantics {
-                            contentDescription = "Spark plug electrode comparator showing ${selected.name}"
+                            contentDescription = plugCd
                         },
                 ) {
                     drawSparkPlugSpecimen(selected = selected, shellMetal = shellMetal)

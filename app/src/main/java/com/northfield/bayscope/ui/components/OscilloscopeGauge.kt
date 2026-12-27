@@ -23,7 +23,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.bayscope.R
 import com.northfield.bayscope.ui.theme.BayBrandAmber
 import com.northfield.bayscope.ui.theme.BaySignalGreenDark
 import com.northfield.bayscope.ui.theme.BaySignalGreenLight
@@ -67,13 +69,13 @@ fun OscilloscopeHealthStrip(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "OSCILLOSCOPE PLAUSIBILITY",
+                    text = stringResource(R.string.osc_plausibility_header),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    text = "$healthScore / 100",
+                    text = stringResource(R.string.osc_health_score_fmt, healthScore),
                     style = MaterialTheme.typography.titleMedium,
                     color = textColor,
                     modifier = Modifier.testTag("health_score_value"),
@@ -99,13 +101,13 @@ fun OscilloscopeHealthStrip(
                 val trimStr = String.format(Locale.US, "%+.1f%%", bank1TotalTrimPct)
                 val slopeStr = String.format(Locale.US, "%.1f C/min", warmUpSlopeCPerMin)
                 Text(
-                    text = "B1 Total Trim: $trimStr",
+                    text = stringResource(R.string.osc_b1_trim_fmt, trimStr),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    text = "ECT Slope: $slopeStr",
+                    text = stringResource(R.string.osc_ect_slope_fmt, slopeStr),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

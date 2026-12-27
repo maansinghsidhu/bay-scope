@@ -6,6 +6,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +48,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
@@ -64,14 +66,14 @@ import com.northfield.bayscope.ui.theme.BayScopeTheme
 
 enum class CommandDeckDestination(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
     val tag: String,
 ) {
-    DECK("deck", "Deck", Icons.Default.Speed, "nav_deck"),
-    ATLAS("atlas", "Bay Atlas", Icons.Default.Build, "nav_atlas"),
-    LOG("log", "Garage Log", Icons.Default.History, "nav_log"),
-    TRIAGE("triage", "AI & Pro", Icons.Default.AutoAwesome, "nav_triage"),
+    DECK("deck", R.string.nav_deck, Icons.Default.Speed, "nav_deck"),
+    ATLAS("atlas", R.string.nav_atlas, Icons.Default.Build, "nav_atlas"),
+    LOG("log", R.string.nav_log, Icons.Default.History, "nav_log"),
+    TRIAGE("triage", R.string.nav_triage, Icons.Default.AutoAwesome, "nav_triage"),
 }
 
 class MainActivity : ComponentActivity() {
@@ -144,7 +146,7 @@ fun BayScopeCommandDeckApp(
         modifier = Modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         topBar = {
             BayScopeTopBar(
-                vehicleName = state.activeVehicle?.name ?: "Primary Shop Bay",
+                vehicleName = state.activeVehicle?.name ?: stringResource(R.string.default_vehicle_bay),
                 isPro = state.entitlement.isPro,
                 onOpenPaywall = { onAction(BayScopeAction.OpenPaywall) },
             )
@@ -195,7 +197,7 @@ private fun BayScopeTopBar(
     TopAppBar(
         title = {
             Column {
-                Text(text = "BayScope", style = MaterialTheme.typography.titleLarge)
+                Text(text = stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
                 Text(
                     text = vehicleName,
                     style = MaterialTheme.typography.labelMedium,
@@ -215,7 +217,7 @@ private fun BayScopeTopBar(
                 modifier = Modifier.padding(end = 12.dp).testTag("top_tier_badge"),
             ) {
                 Text(
-                    text = if (isPro) "PRO" else "FREE",
+                    text = stringResource(if (isPro) R.string.tier_badge_pro else R.string.tier_badge_free),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isPro) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -233,11 +235,12 @@ private fun BayScopeBottomBar(
 ) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         CommandDeckDestination.entries.forEach { dest ->
+            val label = stringResource(dest.labelRes)
             NavigationBarItem(
                 selected = activeDestination == dest,
                 onClick = { onSelect(dest) },
-                icon = { Icon(dest.icon, contentDescription = dest.label) },
-                label = { Text(dest.label, softWrap = true) },
+                icon = { Icon(dest.icon, contentDescription = label) },
+                label = { Text(label, softWrap = true) },
                 modifier = Modifier.testTag(dest.tag),
             )
         }
@@ -256,11 +259,12 @@ private fun BayScopeNavRail(
             modifier = Modifier.padding(top = 12.dp),
         ) {
             CommandDeckDestination.entries.forEach { dest ->
+                val label = stringResource(dest.labelRes)
                 NavigationRailItem(
                     selected = activeDestination == dest,
                     onClick = { onSelect(dest) },
-                    icon = { Icon(dest.icon, contentDescription = dest.label) },
-                    label = { Text(dest.label) },
+                    icon = { Icon(dest.icon, contentDescription = label) },
+                    label = { Text(label) },
                     modifier = Modifier.testTag(dest.tag),
                 )
             }

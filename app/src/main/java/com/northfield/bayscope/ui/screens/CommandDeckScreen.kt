@@ -34,11 +34,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.northfield.bayscope.BayScopeAction
 import com.northfield.bayscope.BayScopeUiState
+import com.northfield.bayscope.R
 import com.northfield.bayscope.domain.DtcDecodeResult
 import com.northfield.bayscope.domain.DtcDefinition
 import com.northfield.bayscope.domain.ObdDtcCatalog
@@ -64,19 +66,22 @@ fun CommandDeckScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
-            text = "SAE J2012 OBD-II DECODER",
+            text = stringResource(R.string.deck_section_header),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedTextField(
             value = state.dtcInput,
             onValueChange = { onAction(BayScopeAction.DtcInputChanged(it)) },
-            label = { Text("Enter Fault Code (e.g. P0171, C0035, U0100)") },
+            label = { Text(stringResource(R.string.deck_dtc_input_label)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = {
                 if (state.dtcInput.isNotEmpty()) {
                     IconButton(onClick = { onAction(BayScopeAction.DtcInputChanged("")) }) {
-                        Icon(Icons.Default.Clear, contentDescription = "Clear fault code")
+                        Icon(
+                            Icons.Default.Clear,
+                            contentDescription = stringResource(R.string.deck_clear_dtc_cd),
+                        )
                     }
                 }
             },
@@ -158,7 +163,7 @@ private fun DecodedFaultCard(
             )
             if (!isExactMatch) {
                 Text(
-                    text = "Decoded offline via SAE J2012 structural specification.",
+                    text = stringResource(R.string.deck_offline_j2012_note),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -169,7 +174,7 @@ private fun DecodedFaultCard(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "Driveability: ${definition.drivableGuidance}",
+                    text = stringResource(R.string.deck_driveability_fmt, definition.drivableGuidance),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(10.dp),
@@ -224,7 +229,7 @@ private fun DecodedFaultHeader(definition: DtcDefinition) {
 @Composable
 private fun LikelyCausesAndSteps(definition: DtcDefinition) {
     Text(
-        text = "LIKELY ROOT CAUSES",
+        text = stringResource(R.string.deck_likely_causes_header),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -255,7 +260,7 @@ private fun LikelyCausesAndSteps(definition: DtcDefinition) {
         }
     }
     Text(
-        text = "BAY VERIFICATION STEPS",
+        text = stringResource(R.string.deck_verification_steps_header),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -267,7 +272,7 @@ private fun LikelyCausesAndSteps(definition: DtcDefinition) {
         )
     }
     Text(
-        text = "Freeze-Frame Focus: ${definition.freezeFrameFocus}",
+        text = stringResource(R.string.deck_freeze_frame_focus_fmt, definition.freezeFrameFocus),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.secondary,
     )
@@ -296,7 +301,7 @@ private fun FreezeFrameSection(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "FREEZE-FRAME PLAUSIBILITY LAB",
+                text = stringResource(R.string.ff_section_header),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -306,14 +311,14 @@ private fun FreezeFrameSection(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag("ff_verdict_text"),
             )
-            TrimSliderRow("STFT Bank 1", ff.stftBank1Pct, -25f..25f, "%", "ff_stft_slider") { v ->
+            TrimSliderRow(stringResource(R.string.ff_stft_b1), ff.stftBank1Pct, -25f..25f, "%", "ff_stft_slider") { v ->
                 onAction(BayScopeAction.UpdateFreezeFrame { it.copy(stftBank1Pct = v) })
             }
-            TrimSliderRow("LTFT Bank 1", ff.ltftBank1Pct, -25f..25f, "%", "ff_ltft_slider") { v ->
+            TrimSliderRow(stringResource(R.string.ff_ltft_b1), ff.ltftBank1Pct, -25f..25f, "%", "ff_ltft_slider") { v ->
                 onAction(BayScopeAction.UpdateFreezeFrame { it.copy(ltftBank1Pct = v) })
             }
             TrimSliderRow(
-                label = "Warmed Coolant Temp",
+                label = stringResource(R.string.ff_coolant_temp),
                 value = ff.coolantWarmC,
                 valueRange = 40f..120f,
                 unit = tempUnit,
@@ -321,7 +326,7 @@ private fun FreezeFrameSection(
                 displayOverride = "${displayTemp.roundToInt()}$tempUnit",
             ) { v -> onAction(BayScopeAction.UpdateFreezeFrame { it.copy(coolantWarmC = v) }) }
             TrimSliderRow(
-                label = "Alternator Charging Voltage",
+                label = stringResource(R.string.ff_alternator_voltage),
                 value = ff.alternatorChargingV,
                 valueRange = 11.5f..15.8f,
                 unit = " V",
@@ -345,7 +350,7 @@ private fun DualBankAndFindings(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "Dual-Bank V6/V8 Trim Comparison",
+            text = stringResource(R.string.ff_dual_bank_toggle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
@@ -358,7 +363,7 @@ private fun DualBankAndFindings(
         )
     }
     if (ff.hasDualBank) {
-        TrimSliderRow("LTFT Bank 2", ff.ltftBank2Pct, -25f..25f, "%", "ff_ltft_b2_slider") { v ->
+        TrimSliderRow(stringResource(R.string.ff_ltft_b2), ff.ltftBank2Pct, -25f..25f, "%", "ff_ltft_b2_slider") { v ->
             onAction(BayScopeAction.UpdateFreezeFrame { it.copy(ltftBank2Pct = v) })
         }
     }
@@ -403,15 +408,17 @@ private fun SessionLoggerCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val vehicleCaps = state.activeVehicle?.name?.uppercase()
+                ?: stringResource(R.string.session_default_bay_caps)
             Text(
-                text = "LOG SESSION TO ${state.activeVehicle?.name?.uppercase() ?: "SHOP BAY"}",
+                text = stringResource(R.string.session_log_to_fmt, vehicleCaps),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = state.sessionNoteInput,
                 onValueChange = { onAction(BayScopeAction.SessionNoteChanged(it)) },
-                label = { Text("Symptom or test note (optional)") },
+                label = { Text(stringResource(R.string.session_note_label)) },
                 maxLines = 3,
                 modifier = Modifier.fillMaxWidth().testTag("session_note_field"),
             )
@@ -421,7 +428,7 @@ private fun SessionLoggerCard(
             ) {
                 Icon(Icons.Default.BookmarkAdd, contentDescription = null)
                 Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-                Text("Save Diagnostic Snapshot")
+                Text(stringResource(R.string.session_save_btn))
             }
         }
     }
