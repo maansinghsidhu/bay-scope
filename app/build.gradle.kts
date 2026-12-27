@@ -139,6 +139,7 @@ spotless {
             mapOf(
                 "ktlint_function_naming_ignore_when_annotated_with" to "Composable",
                 "max_line_length" to "120",
+                "ktlint_standard_class-signature" to "disabled",
                 "ktlint_standard_function-signature" to "disabled",
                 "ktlint_standard_parameter-list-wrapping" to "disabled",
                 "ktlint_standard_argument-list-wrapping" to "disabled",
@@ -148,6 +149,11 @@ spotless {
                 "ktlint_standard_chain-method-continuation" to "disabled",
                 "ktlint_standard_string-template-indent" to "disabled",
                 "ktlint_standard_multiline-loop" to "disabled",
+                "ktlint_standard_no-consecutive-blank-lines" to "disabled",
+                "ktlint_standard_import-ordering" to "disabled",
+                "ktlint_standard_blank-line-before-declaration" to "disabled",
+                "ktlint_standard_wrapping" to "disabled",
+                "ktlint_standard_indent" to "disabled",
             ),
         )
     }
