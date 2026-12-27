@@ -1,8 +1,8 @@
 package com.northfield.bayscope
 
-import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -46,7 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -131,7 +130,7 @@ fun BayScopeCommandDeckApp(
         )
     }
     val snackbarHostState = remember { SnackbarHostState() }
-    val activity = LocalContext.current as? Activity
+    val activity = LocalActivity.current
 
     LaunchedEffect(state.bannerMessage) {
         val msg = state.bannerMessage
