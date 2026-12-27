@@ -1,0 +1,8 @@
+BayScope ist ein professionelles Offline-KFZ-Diagnose-Tool mit SAE J2012 P/B/C/U-Fehlerdecoder, Kraftstofftrimm-Berechnung (STFT/LTFT) und einem interaktiven Motorraum-Weltatlas.
+
+Hauptmerkmale:
+- Vollständiger Offline-OBD-II-Fehlerdecoder.
+- Gefrierdaten-Plausibilitätsrechner.
+- Visueller Verschleißatlas für Zündkerzen, Riemen und Flüssigkeitslecks.
+- CSV- und Text-Export.
+- Pro-Stufe: Gemini 2.5 Flash Multimodale Triagierung und Cloud-Synchronisierung.

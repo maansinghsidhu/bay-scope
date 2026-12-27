@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BayScope</string>
+    <string name="tile_quick_dtc">빠른 DTC 조회</string>
+    <string name="widget_name">BayScope OBD-II 상태</string>
+    <string name="widget_description">차량 건강 점수, 최신 디코딩된 OBD-II 코드 및 빠른 실행 버튼을 표시합니다.</string>
+    <string name="shortcut_decode_short">DTC 디코딩</string>
+    <string name="shortcut_decode_long">OBD-II 고장 코드 디코더 열기</string>
+    <string name="shortcut_atlas_short">엔진룸 아틀라스</string>
+    <string name="shortcut_atlas_long">누수 및 점화플러그 비교 도구</string>
+    <string name="shortcut_triage_short">AI 엔진 진단</string>
+    <string name="shortcut_triage_long">Gemini 엔진룸 사진 진단 실행</string>
+</resources>

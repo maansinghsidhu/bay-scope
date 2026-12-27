@@ -1,0 +1,8 @@
+BayScope es una consola de diagnóstico automotriz avanzada que combina un decodificador offline de códigos SAE J2012 P/B/C/U con cálculos de compensación de combustible (STFT/LTFT) y un atlas visual de desgaste del compartimento del motor.
+
+Características:
+- Decodificador offline completo de códigos OBD-II.
+- Calculadora de plausibilidad de congelación de fotogramas.
+- Atlas visual de bujías, correas y fugas.
+- Exportación de notas y registros en CSV.
+- Versión Pro: Triaje multimodal con Gemini 2.5 Flash y sincronización en la nube.

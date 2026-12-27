@@ -1,0 +1,1 @@
+Decodifica códigos OBD-II e inspecciona bujías, correas y fugas.

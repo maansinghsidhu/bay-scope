@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BayScope</string>
+    <string name="tile_quick_dtc">Schnell-DTC-Suche</string>
+    <string name="widget_name">BayScope OBD-II Status</string>
+    <string name="widget_description">Zeigt Fahrzeuggesundheit, letzten dekodierten OBD-II-Code und Schnellstart-Buttons.</string>
+    <string name="shortcut_decode_short">DTC dekodieren</string>
+    <string name="shortcut_decode_long">OBD-II-Fehlerdecoder öffnen</string>
+    <string name="shortcut_atlas_short">Motorraum-Atlas</string>
+    <string name="shortcut_atlas_long">Leckage- &amp; Zündkerzen-Vergleicher</string>
+    <string name="shortcut_triage_short">KI-Triage</string>
+    <string name="shortcut_triage_long">Gemini-Motorraum-Triage starten</string>
+</resources>

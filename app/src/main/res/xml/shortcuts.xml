@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_scope"
+        android:shortcutId="decode_dtc"
+        android:shortcutShortLabel="@string/shortcut_decode_short"
+        android:shortcutLongLabel="@string/shortcut_decode_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.northfield.bayscope.MainActivity"
+            android:targetPackage="com.northfield.bayscope">
+            <extra
+                android:name="extra_destination"
+                android:value="deck" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_scope"
+        android:shortcutId="bay_atlas"
+        android:shortcutShortLabel="@string/shortcut_atlas_short"
+        android:shortcutLongLabel="@string/shortcut_atlas_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.northfield.bayscope.MainActivity"
+            android:targetPackage="com.northfield.bayscope">
+            <extra
+                android:name="extra_destination"
+                android:value="atlas" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_scope"
+        android:shortcutId="ai_bay_check"
+        android:shortcutShortLabel="@string/shortcut_triage_short"
+        android:shortcutLongLabel="@string/shortcut_triage_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.northfield.bayscope.MainActivity"
+            android:targetPackage="com.northfield.bayscope">
+            <extra
+                android:name="extra_destination"
+                android:value="triage" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BayScope</string>
+    <string name="tile_quick_dtc">Hızlı DTC Arama</string>
+    <string name="widget_name">BayScope OBD-II Durumu</string>
+    <string name="widget_description">Araç sağlık puanını, son çözümlenen OBD-II kodunu ve hızlı başlatma düğmelerini gösterir.</string>
+    <string name="shortcut_decode_short">DTC Çözümle</string>
+    <string name="shortcut_decode_long">OBD-II Arıza Kodu Çözücüyü Aç</string>
+    <string name="shortcut_atlas_short">Motor Atlası</string>
+    <string name="shortcut_atlas_long">Sıvı Kaçağı ve Buji Karşılaştırıcı</string>
+    <string name="shortcut_triage_short">YSA Triyaj</string>
+    <string name="shortcut_triage_long">Gemini Motor Bölmesi Fotoğraf Triyajı</string>
+</resources>

@@ -1,0 +1,129 @@
+package com.northfield.bayscope.ui.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.northfield.bayscope.ui.theme.BayBrandAmber
+import com.northfield.bayscope.ui.theme.BayBrandCyan
+import com.northfield.bayscope.ui.theme.BaySignalGreenDark
+import kotlin.math.PI
+import kotlin.math.sin
+
+/**
+ * Garage oscilloscope telemetry bar reflecting plausibility health score and fuel trim stability.
+ */
+@Composable
+fun OscilloscopeHealthStrip(
+    healthScore: Int,
+    bank1TotalTrimPct: Float,
+    warmUpSlopeCPerMin: Float,
+    modifier: Modifier = Modifier,
+) {
+    val traceColor = when {
+        healthScore >= 80 -> BaySignalGreenDark
+        healthScore >= 55 -> BayBrandAmber
+        else -> MaterialTheme.colorScheme.error
+    }
+    val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "OSCILLOSCOPE PLAUSIBILITY",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = "$healthScore / 100",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = traceColor,
+                    modifier = Modifier.testTag("health_score_value"),
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
+            ) {
+                val midY = size.height / 2f
+                drawLine(
+                    color = gridColor,
+                    start = Offset(0f, midY),
+                    end = Offset(size.width, midY),
+                    strokeWidth = 1.dp.toPx(),
+                )
+                val stepX = size.width / 4f
+                for (i in 1..3) {
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(stepX * i, 0f),
+                        end = Offset(stepX * i, size.height),
+                        strokeWidth = 1.dp.toPx(),
+                    )
+                }
+
+                val ampFactor = ((100 - healthScore).coerceIn(8, 85) / 85f) * (size.height * 0.38f)
+                val path = Path()
+                val samples = 72
+                for (i in 0..samples) {
+                    val x = (i / samples.toFloat()) * size.width
+                    val phase = (i / samples.toFloat()) * 4f * 2f * PI.toFloat()
+                    val harmonic = sin(phase) + 0.35f * sin(phase * 2.4f)
+                    val y = midY - harmonic * ampFactor
+                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                drawPath(
+                    path = path,
+                    color = traceColor,
+                    style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                val trimStr = String.format(java.util.Locale.US, "%+.1f%%", bank1TotalTrimPct)
+                val slopeStr = String.format(java.util.Locale.US, "%.1f C/min", warmUpSlopeCPerMin)
+                Text(
+                    text = "B1 Total Trim: $trimStr",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = BayBrandCyan,
+                )
+                Text(
+                    text = "ECT Slope: $slopeStr",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}

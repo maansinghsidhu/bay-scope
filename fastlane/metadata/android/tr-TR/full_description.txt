@@ -1,0 +1,8 @@
+BayScope, çevrimdışı SAE J2012 arıza kodu çözücüyü, yakıt trimi hesaplayıcısını ve interaktif motor bölmesi aşınma atlasını birleştiren gelişmiş bir otomotiv teşhis aracıdır.
+
+Temel Özellikler:
+- Tamamen çevrimdışı SAE J2012 arıza kodu çözücü.
+- Dondurma çerçevesi yakıt trimi hesaplayıcısı.
+- Buji, kayış ve sıvı kaçağı görsel atlası.
+- CSV ve metin dışa aktarma.
+- Pro Sürüm: Gemini 2.5 Flash çok modlu motor bölmesi triyajı ve bulut senkronizasyonu.
