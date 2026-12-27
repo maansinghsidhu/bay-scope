@@ -189,6 +189,52 @@ class BayScopeViewModel(
 
     fun dispatch(action: BayScopeAction) {
         when (action) {
+            is BayScopeAction.DtcInputChanged,
+            is BayScopeAction.SelectPresetDtc,
+            is BayScopeAction.UpdateFreezeFrame,
+            is BayScopeAction.SessionNoteChanged,
+            BayScopeAction.SaveDiagnosticSession,
+            is BayScopeAction.DeleteSession,
+            -> handleDeckAction(action)
+
+            is BayScopeAction.SetAtlasMode,
+            is BayScopeAction.SelectFluidLeak,
+            is BayScopeAction.SelectSparkPlug,
+            is BayScopeAction.SelectBeltWear,
+            BayScopeAction.SaveAtlasInspection,
+            is BayScopeAction.DeleteInspection,
+            is BayScopeAction.SelectVehicle,
+            is BayScopeAction.AddVehicle,
+            is BayScopeAction.LogFilterChanged,
+            BayScopeAction.ExportTextHandoff,
+            BayScopeAction.ExportCsvHandoff,
+            BayScopeAction.ExportPdfHandoff,
+            is BayScopeAction.ImportBackupJson,
+            -> handleAtlasAndLogAction(action)
+
+            is BayScopeAction.TriageDtcChanged,
+            is BayScopeAction.TriageObservationChanged,
+            is BayScopeAction.TriagePhotoSelected,
+            BayScopeAction.RunAiBayTriage,
+            is BayScopeAction.SignInGoogle,
+            BayScopeAction.SignOutGoogle,
+            BayScopeAction.SyncGarageToCloud,
+            is BayScopeAction.SetThemeMode,
+            is BayScopeAction.SetDynamicColor,
+            is BayScopeAction.SetUseFahrenheit,
+            is BayScopeAction.SetDebugProPreview,
+            BayScopeAction.OpenPaywall,
+            BayScopeAction.DismissPaywall,
+            is BayScopeAction.LaunchBillingPurchase,
+            BayScopeAction.RestorePurchases,
+            BayScopeAction.RefreshPurchasesOnResume,
+            BayScopeAction.ClearBanner,
+            -> handleProAndSettingsAction(action)
+        }
+    }
+
+    private fun handleDeckAction(action: BayScopeAction) {
+        when (action) {
             is BayScopeAction.DtcInputChanged -> {
                 val cleaned = action.value.uppercase().take(6)
                 workState.update {
@@ -213,6 +259,12 @@ class BayScopeViewModel(
             BayScopeAction.SaveDiagnosticSession -> saveCurrentDiagnosticSession()
             is BayScopeAction.DeleteSession ->
                 viewModelScope.launch { dao.deleteSession(action.sessionId) }
+            else -> Unit
+        }
+    }
+
+    private fun handleAtlasAndLogAction(action: BayScopeAction) {
+        when (action) {
             is BayScopeAction.SetAtlasMode ->
                 workState.update { it.copy(atlasMode = action.mode) }
             is BayScopeAction.SelectFluidLeak ->
@@ -233,6 +285,12 @@ class BayScopeViewModel(
             BayScopeAction.ExportCsvHandoff -> exportFileHandoff(isPdf = false)
             BayScopeAction.ExportPdfHandoff -> exportFileHandoff(isPdf = true)
             is BayScopeAction.ImportBackupJson -> importBackupJson(action.rawJson)
+            else -> Unit
+        }
+    }
+
+    private fun handleProAndSettingsAction(action: BayScopeAction) {
+        when (action) {
             is BayScopeAction.TriageDtcChanged ->
                 workState.update { it.copy(triageDtcInput = action.code.uppercase().take(6)) }
             is BayScopeAction.TriageObservationChanged ->
@@ -265,6 +323,7 @@ class BayScopeViewModel(
                 entitlementRepository.refreshPurchases()
             BayScopeAction.ClearBanner ->
                 workState.update { it.copy(bannerMessage = null) }
+            else -> Unit
         }
     }
 
