@@ -338,7 +338,8 @@ private fun SessionLogSection(
                         )
                         Text(
                             text = "Score ${session.healthScore}/100 • STFT ${session.stftB1Pct}% / " +
-                                "LTFT ${session.ltftB1Pct}% • ${dateFormatter.format(Date(session.createdAtEpochMs))}",
+                                "LTFT ${session.ltftB1Pct}% • " +
+                                dateFormatter.format(Date(session.createdAtEpochMs)),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

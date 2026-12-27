@@ -70,7 +70,8 @@ fun ProPaywallBottomSheet(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        text = "Your Google Play purchase is pending settlement. Pro unlocks automatically once confirmed.",
+                        text = "Your Google Play purchase is pending settlement. " +
+                            "Pro unlocks automatically once confirmed.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(12.dp),

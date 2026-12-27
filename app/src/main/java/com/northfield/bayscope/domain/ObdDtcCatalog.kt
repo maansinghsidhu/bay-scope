@@ -31,7 +31,11 @@ object ObdDtcCatalog {
             likelyCauses = listOf(
                 LikelyCause("Unmetered Vacuum Leak", 42, "Listen for hiss around PCV hoses, intake boot, and gasket."),
                 LikelyCause("Contaminated MAF Sensor", 26, "Inspect hot-wire element for oil film or debris."),
-                LikelyCause("Weak Fuel Delivery / Pressure", 20, "Check fuel rail pressure under load and clogged filter."),
+                LikelyCause(
+                    "Weak Fuel Delivery / Pressure",
+                    20,
+                    "Check fuel rail pressure under load and clogged filter.",
+                ),
                 LikelyCause("Exhaust Leak Before Upstream O2", 12, "Inspect manifold flange and flex pipe for soot."),
             ),
             verificationSteps = listOf(
@@ -48,9 +52,14 @@ object ObdDtcCatalog {
             title = "System Too Rich (Bank 1)",
             summary = "PCM pulls back fuel aggressively (negative LTFT) due to excess fuel or restricted airflow.",
             severity = SeverityLevel.CAUTION,
-            drivableGuidance = "Avoid prolonged idling or driving; excess fuel washes cylinder walls and overheats cat.",
+            drivableGuidance = "Avoid prolonged idling or driving; excess fuel washes cylinder walls " +
+                "and overheats cat.",
             likelyCauses = listOf(
-                LikelyCause("Leaking Fuel Injector / High Pressure", 36, "Check fuel trim at hot idle and spark plugs."),
+                LikelyCause(
+                    "Leaking Fuel Injector / High Pressure",
+                    36,
+                    "Check fuel trim at hot idle and spark plugs.",
+                ),
                 LikelyCause("Skewed MAF or MAP Sensor", 28, "Verify barometric pressure key-on engine-off."),
                 LikelyCause("Stuck-Open EVAP Purge Valve", 22, "Pinch purge line briefly to see if STFT recovers."),
                 LikelyCause("Restricted Air Filter or Fouled Plugs", 14, "Inspect airbox and pull Bank 1 spark plugs."),
@@ -87,12 +96,21 @@ object ObdDtcCatalog {
             system = DtcSystem.POWERTRAIN,
             subsystem = "Ignition System / Misfire",
             title = "Random / Multiple Cylinder Misfire Detected",
-            summary = "Crankshaft position sensor detected irregular combustion acceleration across multiple cylinders.",
+            summary = "Crankshaft position sensor detected irregular combustion acceleration " +
+                "across multiple cylinders.",
             severity = SeverityLevel.CRITICAL,
             drivableGuidance = "If MIL is flashing, stop driving immediately to protect the catalytic converter.",
             likelyCauses = listOf(
-                LikelyCause("Worn Spark Plugs or Coil Boots", 35, "Pull plugs to inspect gap, ceramic cracks, and fouling."),
-                LikelyCause("Large Vacuum Leak / Lean Condition", 25, "Correlate with P0171/P0174 and high positive LTFT."),
+                LikelyCause(
+                    "Worn Spark Plugs or Coil Boots",
+                    35,
+                    "Pull plugs to inspect gap, ceramic cracks, and fouling.",
+                ),
+                LikelyCause(
+                    "Large Vacuum Leak / Lean Condition",
+                    25,
+                    "Correlate with P0171/P0174 and high positive LTFT.",
+                ),
                 LikelyCause("Low Fuel Pressure or Contaminated Fuel", 22, "Verify rail pressure and fuel quality."),
                 LikelyCause("Timing Jump / Low Compression", 18, "Perform relative compression or leak-down test."),
             ),
@@ -112,7 +130,11 @@ object ObdDtcCatalog {
             severity = SeverityLevel.CRITICAL,
             drivableGuidance = "Avoid high throttle or flashing MIL; raw fuel damages exhaust catalysts.",
             likelyCauses = listOf(
-                LikelyCause("Cylinder 1 Ignition Coil / Plug", 52, "Swap Coil #1 to Cylinder #2 and see if code moves."),
+                LikelyCause(
+                    "Cylinder 1 Ignition Coil / Plug",
+                    52,
+                    "Swap Coil #1 to Cylinder #2 and see if code moves.",
+                ),
                 LikelyCause("Cylinder 1 Fuel Injector", 24, "Check injector resistance and spray pattern."),
                 LikelyCause("Valve Cover Oil Leak into Plug Well", 14, "Inspect boot tip for wet engine oil pooling."),
                 LikelyCause("Mechanical Compression Loss", 10, "Test dry/wet compression on Cylinder 1."),
@@ -190,11 +212,24 @@ object ObdDtcCatalog {
             title = "Catalyst System Efficiency Below Threshold (Bank 1)",
             summary = "Downstream O2 sensor switches nearly in sync with upstream sensor, showing low oxygen storage.",
             severity = SeverityLevel.ADVISORY,
-            drivableGuidance = "Vehicle remains drivable; fix underlying misfire or fuel trim issue before replacing cat.",
+            drivableGuidance = "Vehicle remains drivable; fix underlying misfire or fuel trim issue " +
+                "before replacing cat.",
             likelyCauses = listOf(
-                LikelyCause("Degraded Catalytic Converter Substrate", 48, "Verify downstream O2 mirrors upstream at hot cruise."),
-                LikelyCause("Exhaust Leak Near Flex Joint / O2 Bung", 24, "Check for ticking sound or black soot trails."),
-                LikelyCause("Sluggish Upstream / Downstream O2 Sensor", 16, "Compare sensor response time under snap throttle."),
+                LikelyCause(
+                    "Degraded Catalytic Converter Substrate",
+                    48,
+                    "Verify downstream O2 mirrors upstream at hot cruise.",
+                ),
+                LikelyCause(
+                    "Exhaust Leak Near Flex Joint / O2 Bung",
+                    24,
+                    "Check for ticking sound or black soot trails.",
+                ),
+                LikelyCause(
+                    "Sluggish Upstream / Downstream O2 Sensor",
+                    16,
+                    "Compare sensor response time under snap throttle.",
+                ),
                 LikelyCause("Prior Misfire or Coolant/Oil Contamination", 12, "Resolve P030x/P0171/P0172 first."),
             ),
             verificationSteps = listOf(
@@ -235,7 +270,11 @@ object ObdDtcCatalog {
             likelyCauses = listOf(
                 LikelyCause("Thermostat Stuck Open", 64, "Feel upper radiator hose during warm-up: warms too early."),
                 LikelyCause("Biased ECT Sensor", 18, "Compare cold-soak ECT against ambient air temp (IAT)."),
-                LikelyCause("Low Coolant Level / Air Pocket", 12, "Inspect overflow tank & check for green/pink seepage."),
+                LikelyCause(
+                    "Low Coolant Level / Air Pocket",
+                    12,
+                    "Inspect overflow tank & check for green/pink seepage.",
+                ),
                 LikelyCause("Cooling Fan Running Continuously", 6, "Confirm radiator fans stay off until ~95 C."),
             ),
             verificationSteps = listOf(
@@ -253,7 +292,11 @@ object ObdDtcCatalog {
             severity = SeverityLevel.CAUTION,
             drivableGuidance = "Fans may run at full speed and cold starts may flood; check connector immediately.",
             likelyCauses = listOf(
-                LikelyCause("Unplugged or Corroded ECT Connector", 45, "Inspect 2-pin coolant sensor plug for green corrosion."),
+                LikelyCause(
+                    "Unplugged or Corroded ECT Connector",
+                    45,
+                    "Inspect 2-pin coolant sensor plug for green corrosion.",
+                ),
                 LikelyCause("Open Signal or Ground Wire", 30, "Check harness near cylinder head or thermostat neck."),
                 LikelyCause("Failed ECT Thermistor", 25, "Measure sensor resistance vs temperature chart."),
             ),
@@ -274,7 +317,11 @@ object ObdDtcCatalog {
             likelyCauses = listOf(
                 LikelyCause("Cracked or Loose Fuel Cap Seal", 46, "Inspect rubber O-ring on gas cap for dry rot."),
                 LikelyCause("Weeping EVAP Purge Valve", 24, "Test purge solenoid seal with hand vacuum pump."),
-                LikelyCause("Charcoal Canister Vent Valve", 18, "Check rear axle canister vent filter for spiders/rust."),
+                LikelyCause(
+                    "Charcoal Canister Vent Valve",
+                    18,
+                    "Check rear axle canister vent filter for spiders/rust.",
+                ),
                 LikelyCause("Split Rubber Vapor Hose", 12, "Inspect underbody lines near tank filler neck."),
             ),
             verificationSteps = listOf(
@@ -293,8 +340,16 @@ object ObdDtcCatalog {
             drivableGuidance = "Drivable; inspect fuel cap and under-hood purge hose right away.",
             likelyCauses = listOf(
                 LikelyCause("Missing or Unclicked Gas Cap", 48, "Ensure cap clicks cleanly and seal is intact."),
-                LikelyCause("Disconnected EVAP Purge Line", 26, "Check quick-connects at intake manifold purge solenoid."),
-                LikelyCause("Stuck-Open Canister Vent Solenoid", 18, "Command vent closed and verify tank holds vacuum."),
+                LikelyCause(
+                    "Disconnected EVAP Purge Line",
+                    26,
+                    "Check quick-connects at intake manifold purge solenoid.",
+                ),
+                LikelyCause(
+                    "Stuck-Open Canister Vent Solenoid",
+                    18,
+                    "Command vent closed and verify tank holds vacuum.",
+                ),
                 LikelyCause("Cracked Fuel Filler Neck Hose", 8, "Inspect wheel-well filler tube for fuel/vapor leak."),
             ),
             verificationSteps = listOf(
@@ -315,7 +370,11 @@ object ObdDtcCatalog {
                 LikelyCause("Slipping or Cracked Serpentine Belt", 34, "Inspect belt ribs and tensioner in Bay Atlas."),
                 LikelyCause("Failing Alternator / Worn Brushes", 34, "Verify 13.6-14.6 V charging output at battery."),
                 LikelyCause("Sulfated Battery / Loose Terminal", 22, "Load-test battery and clean ground straps."),
-                LikelyCause("Corroded Alternator B+ Cable", 10, "Measure voltage drop from alternator stud to battery +."),
+                LikelyCause(
+                    "Corroded Alternator B+ Cable",
+                    10,
+                    "Measure voltage drop from alternator stud to battery +.",
+                ),
             ),
             verificationSteps = listOf(
                 "Measure resting battery voltage (target >= 12.4 V) and charging voltage (13.6-14.7 V).",
@@ -352,7 +411,11 @@ object ObdDtcCatalog {
             severity = SeverityLevel.CRITICAL,
             drivableGuidance = "May cause hard starting, stalling, or sudden no-start; inspect promptly.",
             likelyCauses = listOf(
-                LikelyCause("Failed Hall/VR Cam Position Sensor", 45, "Check sensor tip for metal shavings or oil intrusion."),
+                LikelyCause(
+                    "Failed Hall/VR Cam Position Sensor",
+                    45,
+                    "Check sensor tip for metal shavings or oil intrusion.",
+                ),
                 LikelyCause("Chafed Sensor Wiring / Plug Oil", 25, "Inspect 5V/12V reference and ground continuity."),
                 LikelyCause("Sludge-Blocked VVT / Timing Tensioner", 18, "Check oil level/condition on dipstick."),
                 LikelyCause("Stretched Timing Chain / Belt", 12, "Listen for cold-start chain rattle."),
@@ -394,7 +457,11 @@ object ObdDtcCatalog {
             likelyCauses = listOf(
                 LikelyCause("Low or Burnt ATF Fluid", 36, "Check ATF color/smell in Bay Atlas (cherry vs brown)."),
                 LikelyCause("Shift Solenoid / Pressure Switch Fault", 30, "Read TCM sub-codes (P0741/P0750/etc.)."),
-                LikelyCause("Transmission Harness / Connector Corrosion", 20, "Inspect round bulkhead plug for ATF seepage."),
+                LikelyCause(
+                    "Transmission Harness / Connector Corrosion",
+                    20,
+                    "Inspect round bulkhead plug for ATF seepage.",
+                ),
                 LikelyCause("Input/Output Speed Sensor Drop", 14, "Check erratic speedometer or harsh shifts."),
             ),
             verificationSteps = listOf(
@@ -412,7 +479,11 @@ object ObdDtcCatalog {
             severity = SeverityLevel.CAUTION,
             drivableGuidance = "Base hydraulic brakes work, but ABS and traction control are disabled.",
             likelyCauses = listOf(
-                LikelyCause("Damaged Wheel Speed Sensor Cable", 42, "Inspect wire clip along strut and steering knuckle."),
+                LikelyCause(
+                    "Damaged Wheel Speed Sensor Cable",
+                    42,
+                    "Inspect wire clip along strut and steering knuckle.",
+                ),
                 LikelyCause("Rust-Jacked / Dirty Tone Ring", 26, "Check sensor air gap and iron dust buildup."),
                 LikelyCause("Failed Wheel Bearing Hub Encoder", 20, "Check wheel play at 12 and 6 o'clock."),
                 LikelyCause("Open ABS Sensor Coil", 12, "Unplug in wheel well and test continuity/AC mV."),
@@ -472,9 +543,21 @@ object ObdDtcCatalog {
             severity = SeverityLevel.CRITICAL,
             drivableGuidance = "Risk of no-crank or sudden stall; inspect battery terminals and ECM fuses first.",
             likelyCauses = listOf(
-                LikelyCause("Blown ECM Relay / Weak Battery", 38, "Check main relay, fuses, and battery post tightness."),
-                LikelyCause("Corroded Chassis Ground Strap", 26, "Inspect engine-to-frame ground braid for green crust."),
-                LikelyCause("CAN-H / CAN-L Bus Short or Open", 22, "Measure DLC pins 6 & 14 key-off (target ~60 ohms)."),
+                LikelyCause(
+                    "Blown ECM Relay / Weak Battery",
+                    38,
+                    "Check main relay, fuses, and battery post tightness.",
+                ),
+                LikelyCause(
+                    "Corroded Chassis Ground Strap",
+                    26,
+                    "Inspect engine-to-frame ground braid for green crust.",
+                ),
+                LikelyCause(
+                    "CAN-H / CAN-L Bus Short or Open",
+                    22,
+                    "Measure DLC pins 6 & 14 key-off (target ~60 ohms).",
+                ),
                 LikelyCause("Water Intrusion in ECM Connector", 14, "Inspect cowl drain area and ECM plug seals."),
             ),
             verificationSteps = listOf(
@@ -492,7 +575,11 @@ object ObdDtcCatalog {
             severity = SeverityLevel.CAUTION,
             drivableGuidance = "ABS/traction off; inspect ABS maxi-fuses and wheel-well ground.",
             likelyCauses = listOf(
-                LikelyCause("Blown ABS Pump Fuse or Relay", 40, "Inspect under-hood fuse box for blown 30A/40A ABS fuse."),
+                LikelyCause(
+                    "Blown ABS Pump Fuse or Relay",
+                    40,
+                    "Inspect under-hood fuse box for blown 30A/40A ABS fuse.",
+                ),
                 LikelyCause("ABS Bulkhead Connector Corrosion", 30, "Check connector latch near master cylinder."),
                 LikelyCause("Open CAN Pair to ABS Pump", 20, "Check twisted CAN pair continuity to gateway."),
                 LikelyCause("Low Charging Voltage Drop", 10, "Verify alternator output stays >= 13.5 V."),
@@ -564,7 +651,8 @@ object ObdDtcCatalog {
                 DtcSystem.NETWORK, DtcSystem.BODY -> SeverityLevel.CAUTION
                 DtcSystem.CHASSIS -> SeverityLevel.ADVISORY
             },
-            drivableGuidance = "Check vehicle driveability symptoms, warning lamps, and freeze-frame data before travel.",
+            drivableGuidance = "Check vehicle driveability symptoms, warning lamps, " +
+                "and freeze-frame data before travel.",
             likelyCauses = listOf(
                 LikelyCause(
                     component = "$subsystem Sensor or Actuator",

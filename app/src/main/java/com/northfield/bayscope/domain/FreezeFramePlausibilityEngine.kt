@@ -1,7 +1,7 @@
 package com.northfield.bayscope.domain
 
-import kotlinx.serialization.Serializable
 import kotlin.math.abs
+import kotlinx.serialization.Serializable
 
 /**
  * Inputs captured from an OBD-II freeze-frame snapshot and multimeter check.

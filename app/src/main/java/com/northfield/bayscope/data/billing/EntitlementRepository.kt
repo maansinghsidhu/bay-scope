@@ -203,7 +203,8 @@ class PlayBillingEntitlementRepository(
             }
             else -> {
                 _entitlementState.update {
-                    it.copy(statusMessage = "Billing update (${billingResult.responseCode}): ${billingResult.debugMessage}")
+                    val code = billingResult.responseCode
+                    it.copy(statusMessage = "Billing update ($code): ${billingResult.debugMessage}")
                 }
             }
         }

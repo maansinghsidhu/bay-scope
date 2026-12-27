@@ -6,8 +6,8 @@ import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.content
-import com.northfield.bayscope.domain.ObdDtcCatalog
 import com.northfield.bayscope.domain.DtcDecodeResult
+import com.northfield.bayscope.domain.ObdDtcCatalog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -85,7 +85,8 @@ class FirebaseBayAiRepository(private val context: Context) : BayAiRepository {
             }.getOrElse { err ->
                 DeterministicOfflineTriage.build(
                     request = request,
-                    reason = "Offline or network timeout (${err.javaClass.simpleName}) — using deterministic fallback.",
+                    reason = "Offline or network timeout (${err.javaClass.simpleName}) — " +
+                        "using deterministic fallback.",
                 )
             }
         }
@@ -97,7 +98,8 @@ class FirebaseBayAiRepository(private val context: Context) : BayAiRepository {
             "Freeze Frame: STFT B1=${request.stftB1Pct}%, LTFT B1=${request.ltftB1Pct}%, " +
                 "Coolant=${request.coolantWarmC} C, Charging=${request.chargingV} V",
         )
-        appendLine("Technician visual note: ${request.visualObservation.ifBlank { "Inspect attached engine-bay image" }}")
+        val obs = request.visualObservation.ifBlank { "Inspect attached engine-bay image" }
+        appendLine("Technician visual note: $obs")
         appendLine(
             "Respond concisely with 3 numbered inspection checks using the format:\n" +
                 "1. [Title] (Confidence%) - Concrete physical verification step.",
@@ -189,7 +191,8 @@ object DeterministicOfflineTriage {
                 rank = 1,
                 title = "Visual Fluid & Spark-Plug Baseline",
                 confidencePct = 75,
-                instruction = "Cross-check observed stain color in Bay Atlas and inspect coil boots for oil/carbon tracking.",
+                instruction = "Cross-check observed stain color in Bay Atlas and " +
+                    "inspect coil boots for oil/carbon tracking.",
             )
         }
 

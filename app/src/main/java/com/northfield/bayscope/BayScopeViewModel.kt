@@ -38,6 +38,7 @@ import com.northfield.bayscope.domain.FreezeFramePlausibilityEngine
 import com.northfield.bayscope.domain.FreezeFrameReport
 import com.northfield.bayscope.domain.ObdDtcCatalog
 import com.northfield.bayscope.widget.BayScopeGlanceWidget
+import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -45,7 +46,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 data class BayScopeUiState(
     val dtcInput: String = "P0171",
