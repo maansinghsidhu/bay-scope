@@ -144,14 +144,12 @@ abstract class BayScopeDatabase : RoomDatabase() {
         @Volatile
         private var instance: BayScopeDatabase? = null
 
-        fun getInstance(context: Context): BayScopeDatabase {
-            return instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    BayScopeDatabase::class.java,
-                    "bayscope.db",
-                ).build().also { instance = it }
-            }
+        fun getInstance(context: Context): BayScopeDatabase = instance ?: synchronized(this) {
+            instance ?: Room.databaseBuilder(
+                context.applicationContext,
+                BayScopeDatabase::class.java,
+                "bayscope.db",
+            ).build().also { instance = it }
         }
     }
 }
