@@ -1,6 +1,7 @@
 package com.northfield.bayscope
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -58,7 +59,10 @@ class BayScopeRobolectricUiTest {
         composeRule.onNodeWithTag("atlas_mode_SPARK_PLUGS").performScrollTo().performClick()
         composeRule.onNodeWithTag("spark_plug_canvas").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("plug_chip_oil_fouled").performScrollTo().performClick()
-        composeRule.onNodeWithText("Wet Glossy Oil Fouling").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("selected_plug_title")
+            .performScrollTo()
+            .assertTextEquals("Wet Glossy Oil Fouling")
+            .assertIsDisplayed()
     }
 
     @Test
