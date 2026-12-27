@@ -34,14 +34,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.northfield.bayscope.BayScopeAction
 import com.northfield.bayscope.BayScopeUiState
+import com.northfield.bayscope.R
 import com.northfield.bayscope.data.local.BayInspectionEntity
 import com.northfield.bayscope.data.local.DiagnosticSessionEntity
 import java.text.SimpleDateFormat
@@ -56,9 +59,9 @@ fun GarageLogScreen(
     onBuildBackupJson: () -> String,
     modifier: Modifier = Modifier,
 ) {
-    var showAddVehicleDialog by remember { mutableStateOf(false) }
-    var showJsonBackupDialog by remember { mutableStateOf(false) }
-    var pendingDeleteSessionId by remember { mutableStateOf<String?>(null) }
+    var showAddVehicleDialog by rememberSaveable { mutableStateOf(false) }
+    var showJsonBackupDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingDeleteSessionId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val filteredSessions = remember(state.sessions, state.logFilterQuery) {
         val q = state.logFilterQuery.trim().lowercase()
@@ -93,7 +96,7 @@ fun GarageLogScreen(
         OutlinedTextField(
             value = state.logFilterQuery,
             onValueChange = { onAction(BayScopeAction.LogFilterChanged(it)) },
-            label = { Text("Filter sessions by code or note") },
+            label = { Text(stringResource(R.string.log_filter_label)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("log_filter_field"),
         )
@@ -149,14 +152,19 @@ private fun VehicleFleetHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "GARAGE FLEET & HANDOFF LOG",
+            text = stringResource(R.string.log_section_header),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
         )
         OutlinedButton(onClick = onOpenAddVehicle, modifier = Modifier.testTag("add_vehicle_btn")) {
             Icon(Icons.Default.Add, contentDescription = null)
             Spacer(modifier = Modifier.padding(horizontal = 2.dp))
-            Text(if (state.entitlement.isPro) "Add Vehicle" else "Add Vehicle (Pro)")
+            Text(
+                stringResource(
+                    if (state.entitlement.isPro) R.string.log_add_vehicle else R.string.log_add_vehicle_pro,
+                ),
+            )
         }
     }
     FlowRow(
@@ -180,7 +188,7 @@ private fun VehicleFleetHeader(
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
-                    text = "PRO RECURRING FAULT CORRELATION",
+                    text = stringResource(R.string.log_pro_recurring_header),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -208,7 +216,7 @@ private fun MechanicExportsCard(
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "MECHANIC HANDOFF EXPORTS",
+                text = stringResource(R.string.log_exports_header),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -222,13 +230,13 @@ private fun MechanicExportsCard(
                 ) {
                     Icon(Icons.Default.Share, contentDescription = null)
                     Spacer(modifier = Modifier.padding(horizontal = 3.dp))
-                    Text("Text Note")
+                    Text(stringResource(R.string.log_export_text))
                 }
                 OutlinedButton(
                     onClick = { onAction(BayScopeAction.ExportCsvHandoff) },
                     modifier = Modifier.testTag("export_csv_btn"),
                 ) {
-                    Text("CSV Log")
+                    Text(stringResource(R.string.log_export_csv))
                 }
                 Button(
                     onClick = { onAction(BayScopeAction.ExportPdfHandoff) },
@@ -236,13 +244,13 @@ private fun MechanicExportsCard(
                 ) {
                     Icon(Icons.Default.PictureAsPdf, contentDescription = null)
                     Spacer(modifier = Modifier.padding(horizontal = 3.dp))
-                    Text(if (isPro) "Handoff PDF" else "PDF (Pro)")
+                    Text(stringResource(if (isPro) R.string.log_export_pdf else R.string.log_export_pdf_pro))
                 }
                 OutlinedButton(
                     onClick = onOpenJsonBackup,
                     modifier = Modifier.testTag("export_json_btn"),
                 ) {
-                    Text("JSON Backup")
+                    Text(stringResource(R.string.log_export_json))
                 }
             }
         }
@@ -264,7 +272,7 @@ private fun SessionLogSection(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
-                text = "No saved diagnostic sessions yet. Decode a fault code in the Command Deck and tap Save.",
+                text = stringResource(R.string.log_empty_sessions),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),
@@ -281,7 +289,7 @@ private fun SessionLogSection(
     }
     if (inspections.isNotEmpty()) {
         Text(
-            text = "VISUAL ATLAS CHECKS",
+            text = stringResource(R.string.log_visual_checks_header),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -324,7 +332,7 @@ private fun SessionRowCard(
                 }
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete session")
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.log_delete_session_cd))
             }
         }
     }
@@ -354,7 +362,7 @@ private fun InspectionRowCard(
                 )
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete inspection")
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.log_delete_inspection_cd))
             }
         }
     }
@@ -367,10 +375,10 @@ private fun DeleteSessionConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete Diagnostic Session?") },
-        text = { Text("This removes the saved fault snapshot from your local log.") },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Delete") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        title = { Text(stringResource(R.string.dialog_delete_session_title)) },
+        text = { Text(stringResource(R.string.dialog_delete_session_body)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_delete)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -379,48 +387,51 @@ private fun AddVehicleDialog(
     onDismiss: () -> Unit,
     onConfirm: (String, Int, String, String, Int) -> Unit,
 ) {
-    var name by remember { mutableStateOf("") }
-    var yearText by remember { mutableStateOf("2020") }
-    var makeModel by remember { mutableStateOf("") }
-    var engineCode by remember { mutableStateOf("") }
-    var odometerText by remember { mutableStateOf("50000") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var yearText by rememberSaveable { mutableStateOf("2020") }
+    var makeModel by rememberSaveable { mutableStateOf("") }
+    var engineCode by rememberSaveable { mutableStateOf("") }
+    var odometerText by rememberSaveable { mutableStateOf("50000") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Garage Vehicle") },
+        title = { Text(stringResource(R.string.dialog_add_vehicle_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Bay / Vehicle Nickname") },
+                    label = { Text(stringResource(R.string.dialog_vehicle_name_label)) },
                     singleLine = true,
                     modifier = Modifier.testTag("vehicle_name_field"),
                 )
                 OutlinedTextField(
                     value = makeModel,
                     onValueChange = { makeModel = it },
-                    label = { Text("Make & Model (e.g. Civic Si)") },
+                    label = { Text(stringResource(R.string.dialog_vehicle_make_label)) },
                     singleLine = true,
                     modifier = Modifier.testTag("vehicle_make_field"),
                 )
                 OutlinedTextField(
                     value = yearText,
                     onValueChange = { yearText = it.filter(Char::isDigit).take(4) },
-                    label = { Text("Model Year") },
+                    label = { Text(stringResource(R.string.dialog_vehicle_year_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = engineCode,
                     onValueChange = { engineCode = it },
-                    label = { Text("Engine / Trim (optional)") },
+                    label = { Text(stringResource(R.string.dialog_vehicle_engine_label)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = odometerText,
                     onValueChange = { odometerText = it.filter(Char::isDigit).take(7) },
-                    label = { Text("Odometer Miles") },
+                    label = { Text(stringResource(R.string.dialog_vehicle_odo_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                 )
@@ -439,10 +450,10 @@ private fun AddVehicleDialog(
                 },
                 modifier = Modifier.testTag("confirm_add_vehicle_btn"),
             ) {
-                Text("Save Vehicle")
+                Text(stringResource(R.string.dialog_save_vehicle_btn))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -452,14 +463,17 @@ private fun JsonBackupDialog(
     onDismiss: () -> Unit,
     onImport: (String) -> Unit,
 ) {
-    var payloadText by remember { mutableStateOf(initialExportJson) }
+    var payloadText by rememberSaveable { mutableStateOf(initialExportJson) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("JSON Garage Backup / Restore") },
+        title = { Text(stringResource(R.string.dialog_json_backup_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text(
-                    text = "Copy JSON to back up, or paste a BayScope JSON payload (max 1 MB) to restore.",
+                    text = stringResource(R.string.dialog_json_backup_hint),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 OutlinedTextField(
@@ -471,7 +485,11 @@ private fun JsonBackupDialog(
                 )
             }
         },
-        confirmButton = { Button(onClick = { onImport(payloadText) }) { Text("Restore JSON") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = {
+            Button(onClick = { onImport(payloadText) }) {
+                Text(stringResource(R.string.dialog_restore_json_btn))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }

@@ -26,9 +26,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.northfield.bayscope.BayScopeAction
 import com.northfield.bayscope.BayScopeUiState
+import com.northfield.bayscope.R
 import com.northfield.bayscope.domain.BayAtlasMode
 import com.northfield.bayscope.domain.BayVisualAtlasCatalog
 import com.northfield.bayscope.domain.BeltWearCondition
@@ -55,7 +58,7 @@ fun BayAtlasScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
-            text = "ENGINE-BAY VISUAL WEAR ATLAS",
+            text = stringResource(R.string.atlas_section_header),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -68,7 +71,11 @@ fun BayAtlasScreen(
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = BayAtlasMode.entries.size),
                     modifier = Modifier.testTag("atlas_mode_${mode.name}"),
                 ) {
-                    Text(mode.label, maxLines = 1)
+                    Text(
+                        text = mode.label,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -109,7 +116,7 @@ fun BayAtlasScreen(
         ) {
             Icon(Icons.Default.AddTask, contentDescription = null)
             Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-            Text("Log Visual Check to Garage")
+            Text(stringResource(R.string.atlas_save_inspection_btn))
         }
         Spacer(modifier = Modifier.height(12.dp))
     }
@@ -123,14 +130,14 @@ private fun FluidLeakDetailCard(fluid: FluidLeakProfile) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SeverityBannerRow(label = "LEAK PROFILE", severity = fluid.severity)
+            SeverityBannerRow(label = stringResource(R.string.atlas_leak_profile_header), severity = fluid.severity)
             Text(
                 text = fluid.smellAndFeel,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "COMMON ORIGIN POINTS",
+                text = stringResource(R.string.atlas_common_origins_header),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -143,7 +150,7 @@ private fun FluidLeakDetailCard(fluid: FluidLeakProfile) {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "Action: ${fluid.immediateAction}",
+                    text = stringResource(R.string.atlas_action_fmt, fluid.immediateAction),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(10.dp),
@@ -165,7 +172,10 @@ private fun SparkPlugDetailCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SeverityBannerRow(label = "DEPOSIT DIAGNOSIS", severity = condition.severity)
+            SeverityBannerRow(
+                label = stringResource(R.string.atlas_deposit_diagnosis_header),
+                severity = condition.severity,
+            )
             Text(
                 text = condition.diagnosis,
                 style = MaterialTheme.typography.bodyLarge,
@@ -173,7 +183,7 @@ private fun SparkPlugDetailCard(
             )
             if (condition.linkedDtcs.isNotEmpty()) {
                 Text(
-                    text = "LINKED OBD-II CODES (TAP TO DECODE)",
+                    text = stringResource(R.string.atlas_linked_dtcs_header),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -187,7 +197,7 @@ private fun SparkPlugDetailCard(
                 }
             }
             Text(
-                text = "VERIFICATION & REPAIR STEPS",
+                text = stringResource(R.string.atlas_repair_steps_header),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -229,11 +239,14 @@ private fun BeltWearDetailCard(condition: BeltWearCondition) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SeverityBannerRow(label = "BELT WEAR TREE", severity = condition.severity)
+            SeverityBannerRow(label = stringResource(R.string.atlas_belt_wear_header), severity = condition.severity)
             Text(text = condition.name, style = MaterialTheme.typography.titleLarge)
-            Text(text = "Visual Cue: ${condition.visualCue}", style = MaterialTheme.typography.bodyLarge)
             Text(
-                text = "Root Cause: ${condition.rootCause}",
+                text = stringResource(R.string.atlas_visual_cue_fmt, condition.visualCue),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = stringResource(R.string.atlas_root_cause_fmt, condition.rootCause),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

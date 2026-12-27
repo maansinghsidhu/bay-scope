@@ -1,0 +1,39 @@
+appId: com.northfield.bayscope
+---
+- launchApp:
+    clearState: false
+- tapOn:
+    id: "nav_triage"
+- scrollUntilVisible:
+    element:
+      id: "pro_preview_switch"
+    direction: UP
+- tapOn:
+    id: "pro_preview_switch"
+- assertVisible:
+    text: "BAYSCOPE PRO ACTIVE"
+- scrollUntilVisible:
+    element:
+      id: "triage_demo_photo_btn"
+    direction: DOWN
+- tapOn:
+    id: "triage_demo_photo_btn"
+- scrollUntilVisible:
+    element:
+      id: "run_ai_triage_btn"
+    direction: DOWN
+- tapOn:
+    id: "run_ai_triage_btn"
+- extendedWaitUntil:
+    visible:
+      id: "run_ai_triage_btn"
+      enabled: true
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "triage_result_card"
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: "triage_result_card"
+- takeScreenshot: "03-pro-ai-bay-triage"

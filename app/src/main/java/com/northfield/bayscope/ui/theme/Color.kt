@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 // Brand Signature Tokens
 val BayBrandAmber = Color(0xFFE07A16)
 val BayBrandCyan = Color(0xFF2D7D9A)
-val BaySignalGreen = Color(0xFF22A06B)
+val BaySignalGreenLight = Color(0xFF157A50)
 val BaySignalGreenDark = Color(0xFF4BCE97)
 
 // Dark Mode ("Under-Hood Bay Mode") — >= 4.5:1 WCAG AA contrast
@@ -38,7 +38,7 @@ val LightSurfaceContainer = Color(0xFFEAECEF)
 val LightSurfaceContainerHigh = Color(0xFFDFE3E8)
 val LightOnSurface = Color(0xFF111418)
 val LightOnSurfaceVariant = Color(0xFF434C57)
-val LightPrimary = Color(0xFFB35905)
+val LightPrimary = Color(0xFF964800)
 val LightOnPrimary = Color(0xFFFFFFFF)
 val LightPrimaryContainer = Color(0xFFFFE4C8)
 val LightOnPrimaryContainer = Color(0xFF3A1B00)

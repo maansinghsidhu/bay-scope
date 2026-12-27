@@ -30,6 +30,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.northfield.bayscope.MainActivity
+import com.northfield.bayscope.R
 import com.northfield.bayscope.data.local.UserPreferencesRepository
 import com.northfield.bayscope.data.local.UserPreferencesState
 
@@ -89,7 +90,7 @@ private fun BayScopeWidgetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "BAYSCOPE",
+                text = context.getString(R.string.widget_brand_caps),
                 style = TextStyle(
                     color = ColorProvider(Color(0xFFE07A16)),
                     fontSize = 11.sp,
@@ -98,7 +99,7 @@ private fun BayScopeWidgetContent(
             )
             Spacer(modifier = GlanceModifier.defaultWeight())
             Text(
-                text = "${state.lastHealthScore}/100",
+                text = context.getString(R.string.widget_health_fmt, state.lastHealthScore),
                 style = TextStyle(
                     color = ColorProvider(Color(0xFF4CB2D4)),
                     fontSize = 11.sp,
@@ -127,7 +128,7 @@ private fun BayScopeWidgetContent(
         Spacer(modifier = GlanceModifier.height(8.dp))
         Row(modifier = GlanceModifier.fillMaxWidth()) {
             Text(
-                text = "Decode DTC",
+                text = context.getString(R.string.shortcut_decode_short),
                 modifier = GlanceModifier
                     .background(ColorProvider(Color(0xFFE07A16)))
                     .cornerRadius(8.dp)
@@ -141,7 +142,7 @@ private fun BayScopeWidgetContent(
             )
             Spacer(modifier = GlanceModifier.width(8.dp))
             Text(
-                text = "Bay Atlas",
+                text = context.getString(R.string.shortcut_atlas_short),
                 modifier = GlanceModifier
                     .background(ColorProvider(Color(0xFF22272D)))
                     .cornerRadius(8.dp)

@@ -3,6 +3,8 @@ package com.northfield.bayscope.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,14 +26,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.bayscope.R
 import com.northfield.bayscope.data.billing.BillingProductUi
 import com.northfield.bayscope.data.billing.EntitlementState
 import com.northfield.bayscope.data.billing.PlanOption
 
 
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ProPaywallBottomSheet(
     entitlement: EntitlementState,
@@ -55,13 +59,12 @@ fun ProPaywallBottomSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "BayScope Pro Workshop",
+                text = stringResource(R.string.paywall_title),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "Unlock Gemini 2.5 Flash engine-bay photo triage, multi-vehicle fleet tracking, " +
-                    "branded Mechanic Handoff PDFs, and encrypted Google garage backup.",
+                text = stringResource(R.string.paywall_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -76,18 +79,18 @@ fun ProPaywallBottomSheet(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OutlinedButton(
                     onClick = onRestorePurchases,
                     modifier = Modifier.testTag("restore_purchases_btn"),
                 ) {
-                    Text("Restore Purchases")
+                    Text(stringResource(R.string.paywall_restore_purchases))
                 }
-                TextButton(onClick = onDismiss) { Text("Close") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
             }
             PaywallDebugPreviewRow(
                 isDebugPreview = entitlement.isDebugPreview,
@@ -106,8 +109,7 @@ private fun PendingSettlementNotice() {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            text = "Your Google Play purchase is pending settlement. " +
-                "Pro unlocks automatically once confirmed.",
+            text = stringResource(R.string.paywall_pending_notice),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.padding(12.dp),
@@ -150,7 +152,7 @@ private fun PaywallPlanRow(
                     if (opt.isBestValue) {
                         Surface(color = MaterialTheme.colorScheme.primary, shape = MaterialTheme.shapes.small) {
                             Text(
-                                text = "BEST VALUE",
+                                text = stringResource(R.string.paywall_best_value),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -192,12 +194,12 @@ private fun PaywallDebugPreviewRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Debug / Test Pro Preview",
+                    text = stringResource(R.string.debug_pro_preview_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Simulate Pro entitlement offline without Play checkout.",
+                    text = stringResource(R.string.paywall_debug_preview_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -10,6 +10,7 @@ import com.northfield.bayscope.domain.DtcDecodeResult
 import com.northfield.bayscope.domain.ObdDtcCatalog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 
 
@@ -70,17 +71,19 @@ class FirebaseBayAiRepository(private val context: Context) : BayAiRepository {
             runCatching {
                 val model = Firebase.ai.generativeModel("gemini-2.5-flash")
                 val promptText = buildPrompt(request)
-                val response = model.generateContent(
-                    content {
-                        request.bayPhoto?.let { photo -> image(photo) }
-                        text(promptText)
-                    },
-                )
-                val raw = response.text?.trim().orEmpty()
+                val response = withTimeoutOrNull(10_000L) {
+                    model.generateContent(
+                        content {
+                            request.bayPhoto?.let { photo -> image(photo) }
+                            text(promptText)
+                        },
+                    )
+                }
+                val raw = response?.text?.trim().orEmpty()
                 if (raw.isBlank()) {
                     return@runCatching DeterministicOfflineTriage.build(
                         request = request,
-                        reason = "Empty response from Gemini 2.5 Flash — showing deterministic checks.",
+                        reason = "Gemini 2.5 Flash offline or timed out — showing deterministic workshop checks.",
                     )
                 }
                 parseGeminiResponse(raw, request)

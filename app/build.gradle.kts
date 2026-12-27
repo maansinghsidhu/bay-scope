@@ -19,6 +19,22 @@ val keystoreProperties = Properties().apply {
     }
 }
 
+val envKeystorePath = System.getenv("PLAY_KEYSTORE_PATH")
+val envStorePassword = System.getenv("PLAY_KEYSTORE_PASSWORD")
+val envKeyAlias = System.getenv("PLAY_KEY_ALIAS")
+val envKeyPassword = System.getenv("PLAY_KEY_PASSWORD")
+val resolvedReleaseStoreFile = when {
+    !envKeystorePath.isNullOrBlank() -> file(envKeystorePath).also { candidate ->
+        if (!candidate.exists()) {
+            throw GradleException("PLAY_KEYSTORE_PATH points to missing keystore: ${candidate.absolutePath}")
+        }
+    }
+    keystoreProperties.getProperty("storeFile") != null ->
+        rootProject.file(keystoreProperties.getProperty("storeFile")).takeIf { it.exists() }
+    else -> null
+}
+val hasReleaseSigning = resolvedReleaseStoreFile != null
+
 android {
     namespace = "com.northfield.bayscope"
     compileSdk = 36
@@ -42,38 +58,27 @@ android {
         )
     }
 
-    signingConfigs {
-        create("release") {
-            val envPath = System.getenv("PLAY_KEYSTORE_PATH")
-            val envStorePass = System.getenv("PLAY_KEYSTORE_PASSWORD")
-            val envAlias = System.getenv("PLAY_KEY_ALIAS")
-            val envKeyPass = System.getenv("PLAY_KEY_PASSWORD")
-
-            val resolvedStoreFile = when {
-                !envPath.isNullOrBlank() -> file(envPath)
-                keystoreProperties.getProperty("storeFile") != null ->
-                    rootProject.file(keystoreProperties.getProperty("storeFile"))
-                else -> null
-            }
-
-            if (resolvedStoreFile != null && resolvedStoreFile.exists()) {
-                storeFile = resolvedStoreFile
-                storePassword = envStorePass ?: keystoreProperties.getProperty("storePassword")
-                keyAlias = envAlias ?: keystoreProperties.getProperty("keyAlias")
-                keyPassword = envKeyPass ?: keystoreProperties.getProperty("keyPassword")
+    if (hasReleaseSigning) {
+        signingConfigs {
+            create("release") {
+                storeFile = resolvedReleaseStoreFile
+                storePassword = envStorePassword ?: keystoreProperties.getProperty("storePassword")
+                keyAlias = envKeyAlias ?: keystoreProperties.getProperty("keyAlias")
+                keyPassword = envKeyPassword ?: keystoreProperties.getProperty("keyPassword")
             }
         }
     }
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             ndk {
                 debugSymbolLevel = "FULL"
             }
@@ -106,6 +111,12 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+
+    bundle {
+        language {
+            enableSplit = false
         }
     }
 

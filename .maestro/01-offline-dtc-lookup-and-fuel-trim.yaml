@@ -1,0 +1,32 @@
+appId: com.northfield.bayscope
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "dtc_input_field"
+- assertVisible:
+    id: "dtc_decoded_code"
+- scrollUntilVisible:
+    element:
+      id: "dtc_sample_P0300"
+    direction: DOWN
+- tapOn:
+    id: "dtc_sample_P0300"
+- scrollUntilVisible:
+    element:
+      text: "Random / Multiple Cylinder Misfire Detected"
+    direction: DOWN
+- assertVisible:
+    text: "Random / Multiple Cylinder Misfire Detected"
+- takeScreenshot: "01-dtc-decoded-p0300"
+- scrollUntilVisible:
+    element:
+      id: "save_session_btn"
+    direction: DOWN
+- tapOn:
+    id: "save_session_btn"
+- tapOn:
+    id: "nav_log"
+- assertVisible:
+    text: ".*P0300.*"
+- takeScreenshot: "01-garage-log-saved"
