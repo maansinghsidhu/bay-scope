@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.northfield.bayscope.BayScopeAction
 import com.northfield.bayscope.BayScopeUiState
 import com.northfield.bayscope.data.local.BayInspectionEntity
 import com.northfield.bayscope.data.local.DiagnosticSessionEntity
@@ -47,19 +48,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GarageLogScreen(
     state: BayScopeUiState,
-    onSelectVehicle: (String) -> Unit,
-    onAddVehicle: (name: String, year: Int, makeModel: String, engineCode: String, odometer: Int) -> Unit,
-    onFilterChanged: (String) -> Unit,
-    onDeleteSession: (String) -> Unit,
-    onDeleteInspection: (String) -> Unit,
-    onExportText: () -> Unit,
-    onExportCsv: () -> Unit,
-    onExportPdf: () -> Unit,
-    onImportBackupJson: (String) -> Unit,
+    onAction: (BayScopeAction) -> Unit,
     onBuildBackupJson: () -> String,
     modifier: Modifier = Modifier,
 ) {
@@ -89,35 +81,27 @@ fun GarageLogScreen(
     ) {
         VehicleFleetHeader(
             state = state,
-            onSelectVehicle = onSelectVehicle,
+            onSelectVehicle = { onAction(BayScopeAction.SelectVehicle(it)) },
             onOpenAddVehicle = { showAddVehicleDialog = true },
         )
-
         MechanicExportsCard(
             isPro = state.entitlement.isPro,
-            onExportText = onExportText,
-            onExportCsv = onExportCsv,
-            onExportPdf = onExportPdf,
+            onAction = onAction,
             onOpenJsonBackup = { showJsonBackupDialog = true },
         )
-
         OutlinedTextField(
             value = state.logFilterQuery,
-            onValueChange = onFilterChanged,
+            onValueChange = { onAction(BayScopeAction.LogFilterChanged(it)) },
             label = { Text("Filter sessions by code or note") },
             singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("log_filter_field"),
+            modifier = Modifier.fillMaxWidth().testTag("log_filter_field"),
         )
-
         SessionLogSection(
             sessions = filteredSessions,
             inspections = state.inspections,
             onRequestDeleteSession = { pendingDeleteSessionId = it },
-            onDeleteInspection = onDeleteInspection,
+            onDeleteInspection = { onAction(BayScopeAction.DeleteInspection(it)) },
         )
-
         Spacer(modifier = Modifier.height(12.dp))
     }
 
@@ -126,42 +110,27 @@ fun GarageLogScreen(
             onDismiss = { showAddVehicleDialog = false },
             onConfirm = { name, year, make, engine, odo ->
                 showAddVehicleDialog = false
-                onAddVehicle(name, year, make, engine, odo)
+                onAction(BayScopeAction.AddVehicle(name, year, make, engine, odo))
             },
         )
     }
-
     if (showJsonBackupDialog) {
         JsonBackupDialog(
             initialExportJson = onBuildBackupJson(),
             onDismiss = { showJsonBackupDialog = false },
             onImport = { raw ->
                 showJsonBackupDialog = false
-                onImportBackupJson(raw)
+                onAction(BayScopeAction.ImportBackupJson(raw))
             },
         )
     }
-
     pendingDeleteSessionId?.let { targetId ->
-        AlertDialog(
-            onDismissRequest = { pendingDeleteSessionId = null },
-            title = { Text("Delete Diagnostic Session?") },
-            text = { Text("This removes the saved fault snapshot from your local log.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteSession(targetId)
-                        pendingDeleteSessionId = null
-                    },
-                ) {
-                    Text("Delete")
-                }
+        DeleteSessionConfirmDialog(
+            onConfirm = {
+                onAction(BayScopeAction.DeleteSession(targetId))
+                pendingDeleteSessionId = null
             },
-            dismissButton = {
-                TextButton(onClick = { pendingDeleteSessionId = null }) {
-                    Text("Cancel")
-                }
-            },
+            onDismiss = { pendingDeleteSessionId = null },
         )
     }
 }
@@ -183,16 +152,12 @@ private fun VehicleFleetHeader(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        OutlinedButton(
-            onClick = onOpenAddVehicle,
-            modifier = Modifier.testTag("add_vehicle_btn"),
-        ) {
+        OutlinedButton(onClick = onOpenAddVehicle, modifier = Modifier.testTag("add_vehicle_btn")) {
             Icon(Icons.Default.Add, contentDescription = null)
             Spacer(modifier = Modifier.padding(horizontal = 2.dp))
             Text(if (state.entitlement.isPro) "Add Vehicle" else "Add Vehicle (Pro)")
         }
     }
-
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -206,7 +171,6 @@ private fun VehicleFleetHeader(
             )
         }
     }
-
     if (state.entitlement.isPro && state.recurringCodes.isNotEmpty()) {
         Surface(
             color = MaterialTheme.colorScheme.primaryContainer,
@@ -219,11 +183,8 @@ private fun VehicleFleetHeader(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
-                val summary = state.recurringCodes.joinToString(" • ") {
-                    "${it.dtcCode} (${it.occurrences}x)"
-                }
                 Text(
-                    text = summary,
+                    text = state.recurringCodes.joinToString(" • ") { "${it.dtcCode} (${it.occurrences}x)" },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -236,9 +197,7 @@ private fun VehicleFleetHeader(
 @Composable
 private fun MechanicExportsCard(
     isPro: Boolean,
-    onExportText: () -> Unit,
-    onExportCsv: () -> Unit,
-    onExportPdf: () -> Unit,
+    onAction: (BayScopeAction) -> Unit,
     onOpenJsonBackup: () -> Unit,
 ) {
     Surface(
@@ -246,10 +205,7 @@ private fun MechanicExportsCard(
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = "MECHANIC HANDOFF EXPORTS",
                 style = MaterialTheme.typography.labelMedium,
@@ -260,7 +216,7 @@ private fun MechanicExportsCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OutlinedButton(
-                    onClick = onExportText,
+                    onClick = { onAction(BayScopeAction.ExportTextHandoff) },
                     modifier = Modifier.testTag("export_text_btn"),
                 ) {
                     Icon(Icons.Default.Share, contentDescription = null)
@@ -268,13 +224,13 @@ private fun MechanicExportsCard(
                     Text("Text Note")
                 }
                 OutlinedButton(
-                    onClick = onExportCsv,
+                    onClick = { onAction(BayScopeAction.ExportCsvHandoff) },
                     modifier = Modifier.testTag("export_csv_btn"),
                 ) {
                     Text("CSV Log")
                 }
                 Button(
-                    onClick = onExportPdf,
+                    onClick = { onAction(BayScopeAction.ExportPdfHandoff) },
                     modifier = Modifier.testTag("export_pdf_btn"),
                 ) {
                     Icon(Icons.Default.PictureAsPdf, contentDescription = null)
@@ -315,50 +271,13 @@ private fun SessionLogSection(
         }
     } else {
         sessions.forEach { session ->
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
-                    ) {
-                        Text(
-                            text = "${session.dtcCode} • ${session.dtcTitle}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = "Score ${session.healthScore}/100 • STFT ${session.stftB1Pct}% / " +
-                                "LTFT ${session.ltftB1Pct}% • " +
-                                dateFormatter.format(Date(session.createdAtEpochMs)),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (session.notes.isNotBlank()) {
-                            Text(
-                                text = session.notes,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-                    IconButton(onClick = { onRequestDeleteSession(session.id) }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete session")
-                    }
-                }
-            }
+            SessionRowCard(
+                session = session,
+                formattedDate = dateFormatter.format(Date(session.createdAtEpochMs)),
+                onDelete = { onRequestDeleteSession(session.id) },
+            )
         }
     }
-
     if (inspections.isNotEmpty()) {
         Text(
             text = "VISUAL ATLAS CHECKS",
@@ -366,36 +285,92 @@ private fun SessionLogSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         inspections.forEach { ins ->
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "${ins.mode}: ${ins.findingName}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                        Text(
-                            text = ins.notes,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    IconButton(onClick = { onDeleteInspection(ins.id) }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete inspection")
-                    }
+            InspectionRowCard(inspection = ins, onDelete = { onDeleteInspection(ins.id) })
+        }
+    }
+}
+
+@Composable
+private fun SessionRowCard(
+    session: DiagnosticSessionEntity,
+    formattedDate: String,
+    onDelete: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    text = "${session.dtcCode} • ${session.dtcTitle}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = "Score ${session.healthScore}/100 • STFT ${session.stftB1Pct}% / " +
+                        "LTFT ${session.ltftB1Pct}% • $formattedDate",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (session.notes.isNotBlank()) {
+                    Text(text = session.notes, style = MaterialTheme.typography.bodyMedium)
                 }
+            }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete session")
             }
         }
     }
+}
+
+@Composable
+private fun InspectionRowCard(
+    inspection: BayInspectionEntity,
+    onDelete: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "${inspection.mode}: ${inspection.findingName}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                Text(
+                    text = inspection.notes,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete inspection")
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeleteSessionConfirmDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete Diagnostic Session?") },
+        text = { Text("This removes the saved fault snapshot from your local log.") },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Delete") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 @Composable
@@ -466,11 +441,7 @@ private fun AddVehicleDialog(
                 Text("Save Vehicle")
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
-        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -499,15 +470,7 @@ private fun JsonBackupDialog(
                 )
             }
         },
-        confirmButton = {
-            Button(onClick = { onImport(payloadText) }) {
-                Text("Restore JSON")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close")
-            }
-        },
+        confirmButton = { Button(onClick = { onImport(payloadText) }) { Text("Restore JSON") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )
 }

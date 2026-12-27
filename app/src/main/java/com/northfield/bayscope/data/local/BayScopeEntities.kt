@@ -91,15 +91,6 @@ interface BayScopeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertVehicle(vehicle: VehicleEntity)
 
-    @Query("DELETE FROM vehicles WHERE id = :vehicleId")
-    suspend fun deleteVehicle(vehicleId: String)
-
-    @Query(
-        "SELECT * FROM diagnostic_sessions WHERE vehicleId = :vehicleId " +
-            "ORDER BY createdAtEpochMs DESC",
-    )
-    fun observeSessionsForVehicle(vehicleId: String): Flow<List<DiagnosticSessionEntity>>
-
     @Query("SELECT * FROM diagnostic_sessions ORDER BY createdAtEpochMs DESC")
     fun observeAllSessions(): Flow<List<DiagnosticSessionEntity>>
 
@@ -113,10 +104,16 @@ interface BayScopeDao {
     suspend fun deleteSession(sessionId: String)
 
     @Query(
-        "SELECT * FROM bay_inspections WHERE vehicleId = :vehicleId " +
-            "ORDER BY createdAtEpochMs DESC",
+        "SELECT dtcCode, COUNT(*) AS occurrences FROM diagnostic_sessions " +
+            "GROUP BY dtcCode HAVING COUNT(*) > 1 ORDER BY occurrences DESC",
     )
-    fun observeInspectionsForVehicle(vehicleId: String): Flow<List<BayInspectionEntity>>
+    fun observeRecurringCodes(): Flow<List<RecurringCodeCount>>
+}
+
+@Dao
+interface BayInspectionDao {
+    @Query("SELECT * FROM bay_inspections ORDER BY createdAtEpochMs DESC")
+    fun observeAllInspections(): Flow<List<BayInspectionEntity>>
 
     @Query("SELECT * FROM bay_inspections ORDER BY createdAtEpochMs DESC")
     suspend fun getAllInspectionsOnce(): List<BayInspectionEntity>
@@ -126,12 +123,6 @@ interface BayScopeDao {
 
     @Query("DELETE FROM bay_inspections WHERE id = :inspectionId")
     suspend fun deleteInspection(inspectionId: String)
-
-    @Query(
-        "SELECT dtcCode, COUNT(*) AS occurrences FROM diagnostic_sessions " +
-            "GROUP BY dtcCode HAVING COUNT(*) > 1 ORDER BY occurrences DESC",
-    )
-    fun observeRecurringCodes(): Flow<List<RecurringCodeCount>>
 }
 
 @Database(
@@ -145,6 +136,7 @@ interface BayScopeDao {
 )
 abstract class BayScopeDatabase : RoomDatabase() {
     abstract fun bayScopeDao(): BayScopeDao
+    abstract fun bayInspectionDao(): BayInspectionDao
 
     companion object {
         @Volatile

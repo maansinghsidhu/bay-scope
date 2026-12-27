@@ -12,8 +12,13 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.WriteBatch
 import com.northfield.bayscope.BuildConfig
+import com.northfield.bayscope.data.local.BayInspectionDao
+import com.northfield.bayscope.data.local.BayInspectionEntity
 import com.northfield.bayscope.data.local.BayScopeDao
+import com.northfield.bayscope.data.local.DiagnosticSessionEntity
+import com.northfield.bayscope.data.local.VehicleEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,6 +54,7 @@ interface GarageCloudSyncRepository {
 class FirebaseGarageCloudSyncRepository(
     private val context: Context,
     private val dao: BayScopeDao,
+    private val inspectionDao: BayInspectionDao,
 ) : GarageCloudSyncRepository {
 
     private val _syncState = MutableStateFlow<CloudSyncState>(CloudSyncState.SignedOut)
@@ -59,7 +65,7 @@ class FirebaseGarageCloudSyncRepository(
     }.getOrDefault(false)
 
     private fun tenantAuth(): FirebaseAuth = FirebaseAuth.getInstance().apply {
-        tenantId = BuildConfig.FIREBASE_TENANT_ID
+        setTenantId(BuildConfig.FIREBASE_TENANT_ID)
     }
 
     private fun namedFirestore(): FirebaseFirestore =
@@ -92,37 +98,33 @@ class FirebaseGarageCloudSyncRepository(
                 "string",
                 context.packageName,
             )
-            if (webClientIdRes == 0) {
-                throw IllegalStateException("Google OAuth client not configured in google-services.json.")
+            check(webClientIdRes != 0) {
+                "Google OAuth client not configured in google-services.json."
             }
-            val serverClientId = context.getString(webClientIdRes)
             val googleIdOption = GetGoogleIdOption.Builder()
                 .setFilterByAuthorizedAccounts(false)
-                .setServerClientId(serverClientId)
+                .setServerClientId(context.getString(webClientIdRes))
                 .build()
             val request = GetCredentialRequest.Builder()
                 .addCredentialOption(googleIdOption)
                 .build()
 
-            val credentialManager = CredentialManager.create(activity)
-            val result = credentialManager.getCredential(activity, request)
+            val result = CredentialManager.create(activity).getCredential(activity, request)
             val credential = result.credential
-            if (credential is CustomCredential &&
-                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-            ) {
-                val googleToken = GoogleIdTokenCredential.createFrom(credential.data)
-                val firebaseCred = GoogleAuthProvider.getCredential(googleToken.idToken, null)
-                val authResult = tenantAuth().signInWithCredential(firebaseCred).await()
-                val signedUser = authResult.user
-                    ?: throw IllegalStateException("Firebase returned null user.")
-                _syncState.value = CloudSyncState.SignedIn(
-                    email = signedUser.email ?: "Google Mechanic",
-                    uid = signedUser.uid,
-                    lastMessage = "Signed in to tenant ${BuildConfig.FIREBASE_TENANT_ID}.",
-                )
-            } else {
-                throw IllegalStateException("Unsupported credential type returned.")
-            }
+            check(
+                credential is CustomCredential &&
+                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL,
+            ) { "Unsupported credential type returned." }
+
+            val googleToken = GoogleIdTokenCredential.createFrom(credential.data)
+            val firebaseCred = GoogleAuthProvider.getCredential(googleToken.idToken, null)
+            val authResult = tenantAuth().signInWithCredential(firebaseCred).await()
+            val signedUser = authResult.user ?: error("Firebase returned null user.")
+            _syncState.value = CloudSyncState.SignedIn(
+                email = signedUser.email ?: "Google Mechanic",
+                uid = signedUser.uid,
+                lastMessage = "Signed in to tenant ${BuildConfig.FIREBASE_TENANT_ID}.",
+            )
         }.onFailure { err ->
             _syncState.value = CloudSyncState.Error(
                 err.localizedMessage ?: "Google Sign-In failed or was canceled.",
@@ -160,71 +162,11 @@ class FirebaseGarageCloudSyncRepository(
             val db = namedFirestore()
             val vehicles = dao.getVehiclesOnce()
             val sessions = dao.getAllSessionsOnce()
-            val inspections = dao.getAllInspectionsOnce()
+            val inspections = inspectionDao.getAllInspectionsOnce()
             val batch = db.batch()
-
-            vehicles.forEach { v ->
-                val ref = db.collection("users").document(user.uid)
-                    .collection("records").document("vehicles")
-                    .collection("items").document(v.id)
-                batch.set(
-                    ref,
-                    mapOf(
-                        "id" to v.id,
-                        "name" to v.name,
-                        "year" to v.year,
-                        "makeModel" to v.makeModel,
-                        "engineCode" to v.engineCode,
-                        "odometerMiles" to v.odometerMiles,
-                        "createdAtEpochMs" to v.createdAtEpochMs,
-                    ),
-                    SetOptions.merge(),
-                )
-            }
-
-            sessions.forEach { s ->
-                val ref = db.collection("users").document(user.uid)
-                    .collection("records").document("dtc_sessions")
-                    .collection("items").document(s.id)
-                batch.set(
-                    ref,
-                    mapOf(
-                        "id" to s.id,
-                        "vehicleId" to s.vehicleId,
-                        "dtcCode" to s.dtcCode,
-                        "dtcTitle" to s.dtcTitle,
-                        "severity" to s.severity,
-                        "stftB1Pct" to s.stftB1Pct,
-                        "ltftB1Pct" to s.ltftB1Pct,
-                        "coolantWarmC" to s.coolantWarmC,
-                        "chargingV" to s.chargingV,
-                        "healthScore" to s.healthScore,
-                        "notes" to s.notes,
-                        "createdAtEpochMs" to s.createdAtEpochMs,
-                    ),
-                    SetOptions.merge(),
-                )
-            }
-
-            inspections.forEach { ins ->
-                val ref = db.collection("users").document(user.uid)
-                    .collection("records").document("bay_inspections")
-                    .collection("items").document(ins.id)
-                batch.set(
-                    ref,
-                    mapOf(
-                        "id" to ins.id,
-                        "vehicleId" to ins.vehicleId,
-                        "mode" to ins.mode,
-                        "findingName" to ins.findingName,
-                        "severity" to ins.severity,
-                        "notes" to ins.notes,
-                        "createdAtEpochMs" to ins.createdAtEpochMs,
-                    ),
-                    SetOptions.merge(),
-                )
-            }
-
+            enqueueVehicles(db, batch, user.uid, vehicles)
+            enqueueSessions(db, batch, user.uid, sessions)
+            enqueueInspections(db, batch, user.uid, inspections)
             batch.commit().await()
             val total = vehicles.size + sessions.size + inspections.size
             _syncState.value = CloudSyncState.SignedIn(
@@ -236,6 +178,89 @@ class FirebaseGarageCloudSyncRepository(
         }.onFailure { err ->
             _syncState.value = CloudSyncState.Error(
                 "Cloud sync failed: ${err.localizedMessage ?: "Network unavailable"}",
+            )
+        }
+    }
+
+    private fun enqueueVehicles(
+        db: FirebaseFirestore,
+        batch: WriteBatch,
+        uid: String,
+        vehicles: List<VehicleEntity>,
+    ) {
+        vehicles.forEach { v ->
+            val ref = db.collection("users").document(uid)
+                .collection("records").document("vehicles")
+                .collection("items").document(v.id)
+            batch.set(
+                ref,
+                mapOf(
+                    "id" to v.id,
+                    "name" to v.name,
+                    "year" to v.year,
+                    "makeModel" to v.makeModel,
+                    "engineCode" to v.engineCode,
+                    "odometerMiles" to v.odometerMiles,
+                    "createdAtEpochMs" to v.createdAtEpochMs,
+                ),
+                SetOptions.merge(),
+            )
+        }
+    }
+
+    private fun enqueueSessions(
+        db: FirebaseFirestore,
+        batch: WriteBatch,
+        uid: String,
+        sessions: List<DiagnosticSessionEntity>,
+    ) {
+        sessions.forEach { s ->
+            val ref = db.collection("users").document(uid)
+                .collection("records").document("dtc_sessions")
+                .collection("items").document(s.id)
+            batch.set(
+                ref,
+                mapOf(
+                    "id" to s.id,
+                    "vehicleId" to s.vehicleId,
+                    "dtcCode" to s.dtcCode,
+                    "dtcTitle" to s.dtcTitle,
+                    "severity" to s.severity,
+                    "stftB1Pct" to s.stftB1Pct,
+                    "ltftB1Pct" to s.ltftB1Pct,
+                    "coolantWarmC" to s.coolantWarmC,
+                    "chargingV" to s.chargingV,
+                    "healthScore" to s.healthScore,
+                    "notes" to s.notes,
+                    "createdAtEpochMs" to s.createdAtEpochMs,
+                ),
+                SetOptions.merge(),
+            )
+        }
+    }
+
+    private fun enqueueInspections(
+        db: FirebaseFirestore,
+        batch: WriteBatch,
+        uid: String,
+        inspections: List<BayInspectionEntity>,
+    ) {
+        inspections.forEach { ins ->
+            val ref = db.collection("users").document(uid)
+                .collection("records").document("bay_inspections")
+                .collection("items").document(ins.id)
+            batch.set(
+                ref,
+                mapOf(
+                    "id" to ins.id,
+                    "vehicleId" to ins.vehicleId,
+                    "mode" to ins.mode,
+                    "findingName" to ins.findingName,
+                    "severity" to ins.severity,
+                    "notes" to ins.notes,
+                    "createdAtEpochMs" to ins.createdAtEpochMs,
+                ),
+                SetOptions.merge(),
             )
         }
     }

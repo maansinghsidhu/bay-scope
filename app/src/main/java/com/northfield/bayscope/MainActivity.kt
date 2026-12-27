@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
             val windowSizeClass = calculateWindowSizeClass(this)
 
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-                viewModel.refreshPurchasesOnResume()
+                viewModel.dispatch(BayScopeAction.RefreshPurchasesOnResume)
             }
 
             BayScopeTheme(
@@ -99,7 +99,8 @@ class MainActivity : ComponentActivity() {
             ) {
                 BayScopeCommandDeckApp(
                     state = uiState,
-                    viewModel = viewModel,
+                    onAction = viewModel::dispatch,
+                    onBuildBackupJson = viewModel::buildBackupJson,
                     useRail = windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact,
                     initialRoute = initialRoute,
                 )
@@ -116,7 +117,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BayScopeCommandDeckApp(
     state: BayScopeUiState,
-    viewModel: BayScopeViewModel,
+    onAction: (BayScopeAction) -> Unit,
+    onBuildBackupJson: () -> String,
     useRail: Boolean,
     initialRoute: String? = null,
 ) {
@@ -133,48 +135,36 @@ fun BayScopeCommandDeckApp(
         val msg = state.bannerMessage
         if (!msg.isNullOrBlank()) {
             snackbarHostState.showSnackbar(msg)
-            viewModel.clearBanner()
+            onAction(BayScopeAction.ClearBanner)
         }
     }
 
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .semantics { testTagsAsResourceId = true },
+        modifier = Modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         topBar = {
             BayScopeTopBar(
                 vehicleName = state.activeVehicle?.name ?: "Primary Shop Bay",
                 isPro = state.entitlement.isPro,
-                onOpenPaywall = viewModel::openPaywall,
+                onOpenPaywall = { onAction(BayScopeAction.OpenPaywall) },
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             if (!useRail) {
-                BayScopeBottomBar(
-                    activeDestination = activeDestination,
-                    onSelect = { activeDestination = it },
-                )
+                BayScopeBottomBar(activeDestination = activeDestination, onSelect = { activeDestination = it })
             }
         },
     ) { innerPadding ->
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
+        Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             if (useRail) {
-                BayScopeNavRail(
-                    activeDestination = activeDestination,
-                    onSelect = { activeDestination = it },
-                )
+                BayScopeNavRail(activeDestination = activeDestination, onSelect = { activeDestination = it })
             }
-
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 BayScopeDestinationHost(
                     activeDestination = activeDestination,
                     state = state,
-                    viewModel = viewModel,
+                    onAction = onAction,
+                    onBuildBackupJson = onBuildBackupJson,
                     onNavigateToDeck = { activeDestination = CommandDeckDestination.DECK },
                 )
             }
@@ -185,11 +175,11 @@ fun BayScopeCommandDeckApp(
         ProPaywallBottomSheet(
             entitlement = state.entitlement,
             onSelectPlan = { plan ->
-                activity?.let { act -> viewModel.launchBillingPurchase(act, plan) }
+                activity?.let { onAction(BayScopeAction.LaunchBillingPurchase(it, plan)) }
             },
-            onRestorePurchases = viewModel::restorePurchases,
-            onToggleDebugPreview = viewModel::setDebugProPreview,
-            onDismiss = viewModel::dismissPaywall,
+            onRestorePurchases = { onAction(BayScopeAction.RestorePurchases) },
+            onToggleDebugPreview = { onAction(BayScopeAction.SetDebugProPreview(it)) },
+            onDismiss = { onAction(BayScopeAction.DismissPaywall) },
         )
     }
 }
@@ -204,10 +194,7 @@ private fun BayScopeTopBar(
     TopAppBar(
         title = {
             Column {
-                Text(
-                    text = "BayScope",
-                    style = MaterialTheme.typography.titleLarge,
-                )
+                Text(text = "BayScope", style = MaterialTheme.typography.titleLarge)
                 Text(
                     text = vehicleName,
                     style = MaterialTheme.typography.labelMedium,
@@ -217,32 +204,20 @@ private fun BayScopeTopBar(
         },
         actions = {
             Surface(
-                color = if (isPro) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                },
+                color = if (isPro) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
                 shape = MaterialTheme.shapes.small,
                 onClick = onOpenPaywall,
-                modifier = Modifier
-                    .padding(end = 12.dp)
-                    .testTag("top_tier_badge"),
+                modifier = Modifier.padding(end = 12.dp).testTag("top_tier_badge"),
             ) {
                 Text(
                     text = if (isPro) "PRO" else "FREE",
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (isPro) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
+                    color = if (isPro) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                 )
             }
         },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
     )
 }
 
@@ -292,57 +267,25 @@ private fun BayScopeNavRail(
 private fun BayScopeDestinationHost(
     activeDestination: CommandDeckDestination,
     state: BayScopeUiState,
-    viewModel: BayScopeViewModel,
+    onAction: (BayScopeAction) -> Unit,
+    onBuildBackupJson: () -> String,
     onNavigateToDeck: () -> Unit,
 ) {
     when (activeDestination) {
-        CommandDeckDestination.DECK -> CommandDeckScreen(
-            state = state,
-            onDtcInputChanged = viewModel::onDtcInputChanged,
-            onSelectPresetDtc = viewModel::selectPresetDtc,
-            onUpdateFreezeFrame = viewModel::updateFreezeFrame,
-            onSessionNoteChanged = viewModel::onSessionNoteChanged,
-            onSaveSession = viewModel::saveCurrentDiagnosticSession,
-        )
+        CommandDeckDestination.DECK -> CommandDeckScreen(state = state, onAction = onAction)
         CommandDeckDestination.ATLAS -> BayAtlasScreen(
             state = state,
-            onSelectMode = viewModel::setAtlasMode,
-            onSelectFluid = viewModel::selectFluidLeak,
-            onSelectPlug = viewModel::selectSparkPlug,
-            onSelectBelt = viewModel::selectBeltWear,
+            onAction = onAction,
             onJumpToDtc = { code ->
-                viewModel.selectPresetDtc(code)
+                onAction(BayScopeAction.SelectPresetDtc(code))
                 onNavigateToDeck()
             },
-            onSaveInspection = viewModel::saveCurrentAtlasInspection,
         )
         CommandDeckDestination.LOG -> GarageLogScreen(
             state = state,
-            onSelectVehicle = viewModel::selectActiveVehicle,
-            onAddVehicle = viewModel::addVehicle,
-            onFilterChanged = viewModel::onLogFilterChanged,
-            onDeleteSession = viewModel::deleteSession,
-            onDeleteInspection = viewModel::deleteInspection,
-            onExportText = viewModel::exportPlainTextHandoff,
-            onExportCsv = viewModel::exportCsvHandoff,
-            onExportPdf = viewModel::exportProPdfHandoff,
-            onImportBackupJson = viewModel::importBackupJson,
-            onBuildBackupJson = viewModel::buildBackupJson,
+            onAction = onAction,
+            onBuildBackupJson = onBuildBackupJson,
         )
-        CommandDeckDestination.TRIAGE -> BayTriageAndProScreen(
-            state = state,
-            onTriageDtcChanged = viewModel::onTriageDtcChanged,
-            onTriageObservationChanged = viewModel::onTriageObservationChanged,
-            onPhotoSelected = viewModel::setTriagePhoto,
-            onRunAiTriage = viewModel::runAiBayTriage,
-            onOpenPaywall = viewModel::openPaywall,
-            onToggleDebugPro = viewModel::setDebugProPreview,
-            onSignInGoogle = viewModel::signInWithGoogle,
-            onSignOutGoogle = viewModel::signOutGoogle,
-            onSyncCloud = viewModel::syncGarageToCloud,
-            onSetThemeMode = viewModel::setThemeMode,
-            onSetDynamicColor = viewModel::setDynamicColor,
-            onSetUseFahrenheit = viewModel::setUseFahrenheit,
-        )
+        CommandDeckDestination.TRIAGE -> BayTriageAndProScreen(state = state, onAction = onAction)
     }
 }

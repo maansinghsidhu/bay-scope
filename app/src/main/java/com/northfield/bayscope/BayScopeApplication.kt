@@ -23,7 +23,11 @@ class AppContainer(application: Application) {
         FirebaseBayAiRepository(application)
     }
     val cloudSyncRepository: GarageCloudSyncRepository by lazy {
-        FirebaseGarageCloudSyncRepository(application, database.bayScopeDao())
+        FirebaseGarageCloudSyncRepository(
+            application,
+            database.bayScopeDao(),
+            database.bayInspectionDao(),
+        )
     }
     val exporter: MechanicHandoffExporter by lazy {
         MechanicHandoffExporter(application)

@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.northfield.bayscope.BayScopeAction
 import com.northfield.bayscope.BayScopeUiState
 import com.northfield.bayscope.domain.BayAtlasMode
 import com.northfield.bayscope.domain.BayVisualAtlasCatalog
@@ -40,12 +41,8 @@ import com.northfield.bayscope.ui.components.SparkPlugVisualComparator
 @Composable
 fun BayAtlasScreen(
     state: BayScopeUiState,
-    onSelectMode: (BayAtlasMode) -> Unit,
-    onSelectFluid: (String) -> Unit,
-    onSelectPlug: (String) -> Unit,
-    onSelectBelt: (String) -> Unit,
+    onAction: (BayScopeAction) -> Unit,
     onJumpToDtc: (String) -> Unit,
-    onSaveInspection: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -65,11 +62,8 @@ fun BayAtlasScreen(
             BayAtlasMode.entries.forEachIndexed { index, mode ->
                 SegmentedButton(
                     selected = state.atlasMode == mode,
-                    onClick = { onSelectMode(mode) },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = BayAtlasMode.entries.size,
-                    ),
+                    onClick = { onAction(BayScopeAction.SetAtlasMode(mode)) },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = BayAtlasMode.entries.size),
                     modifier = Modifier.testTag("atlas_mode_${mode.name}"),
                 ) {
                     Text(mode.label, maxLines = 1)
@@ -83,7 +77,7 @@ fun BayAtlasScreen(
                 FluidLeakWheelComparator(
                     fluids = BayVisualAtlasCatalog.fluidLeaks,
                     selectedId = state.selectedFluidId,
-                    onSelectFluid = onSelectFluid,
+                    onSelectFluid = { onAction(BayScopeAction.SelectFluidLeak(it)) },
                 )
                 FluidLeakDetailCard(fluid = selected)
             }
@@ -92,29 +86,24 @@ fun BayAtlasScreen(
                 SparkPlugVisualComparator(
                     conditions = BayVisualAtlasCatalog.sparkPlugConditions,
                     selectedId = state.selectedPlugId,
-                    onSelectCondition = onSelectPlug,
+                    onSelectCondition = { onAction(BayScopeAction.SelectSparkPlug(it)) },
                 )
-                SparkPlugDetailCard(
-                    condition = selected,
-                    onJumpToDtc = onJumpToDtc,
-                )
+                SparkPlugDetailCard(condition = selected, onJumpToDtc = onJumpToDtc)
             }
             BayAtlasMode.SERPENTINE_BELT -> {
                 val selected = BayVisualAtlasCatalog.beltWearConditions.first { it.id == state.selectedBeltId }
                 BeltWearSelector(
                     conditions = BayVisualAtlasCatalog.beltWearConditions,
                     selectedId = state.selectedBeltId,
-                    onSelectBelt = onSelectBelt,
+                    onSelectBelt = { onAction(BayScopeAction.SelectBeltWear(it)) },
                 )
                 BeltWearDetailCard(condition = selected)
             }
         }
 
         Button(
-            onClick = onSaveInspection,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("save_inspection_btn"),
+            onClick = { onAction(BayScopeAction.SaveAtlasInspection) },
+            modifier = Modifier.fillMaxWidth().testTag("save_inspection_btn"),
         ) {
             Icon(Icons.Default.AddTask, contentDescription = null)
             Spacer(modifier = Modifier.padding(horizontal = 4.dp))
@@ -131,10 +120,7 @@ private fun FluidLeakDetailCard(fluid: FluidLeakProfile) {
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SeverityBannerRow(label = "LEAK PROFILE", severity = fluid.severity)
             Text(
                 text = fluid.smellAndFeel,
@@ -147,11 +133,7 @@ private fun FluidLeakDetailCard(fluid: FluidLeakProfile) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             fluid.commonOrigins.forEach { origin ->
-                Text(
-                    text = "• $origin",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                Text(text = "• $origin", style = MaterialTheme.typography.bodyMedium)
             }
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -180,10 +162,7 @@ private fun SparkPlugDetailCard(
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SeverityBannerRow(label = "DEPOSIT DIAGNOSIS", severity = condition.severity)
             Text(
                 text = condition.diagnosis,
@@ -201,11 +180,7 @@ private fun SparkPlugDetailCard(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     condition.linkedDtcs.forEach { dtc ->
-                        FilterChip(
-                            selected = false,
-                            onClick = { onJumpToDtc(dtc) },
-                            label = { Text(dtc) },
-                        )
+                        FilterChip(selected = false, onClick = { onJumpToDtc(dtc) }, label = { Text(dtc) })
                     }
                 }
             }
@@ -215,11 +190,7 @@ private fun SparkPlugDetailCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             condition.correctiveSteps.forEachIndexed { index, step ->
-                Text(
-                    text = "${index + 1}. $step",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                Text(text = "${index + 1}. $step", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -255,42 +226,24 @@ private fun BeltWearDetailCard(condition: BeltWearCondition) {
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SeverityBannerRow(label = "BELT WEAR TREE", severity = condition.severity)
-            Text(
-                text = condition.name,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = "Visual Cue: ${condition.visualCue}",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            Text(text = condition.name, style = MaterialTheme.typography.titleLarge)
+            Text(text = "Visual Cue: ${condition.visualCue}", style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = "Root Cause: ${condition.rootCause}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             condition.actionChecklist.forEachIndexed { idx, step ->
-                Text(
-                    text = "${idx + 1}. $step",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                Text(text = "${idx + 1}. $step", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
 }
 
 @Composable
-private fun SeverityBannerRow(
-    label: String,
-    severity: SeverityLevel,
-) {
+private fun SeverityBannerRow(label: String, severity: SeverityLevel) {
     val bg = when (severity) {
         SeverityLevel.CRITICAL -> MaterialTheme.colorScheme.error
         SeverityLevel.CAUTION -> MaterialTheme.colorScheme.primaryContainer
@@ -301,10 +254,7 @@ private fun SeverityBannerRow(
         SeverityLevel.CAUTION -> MaterialTheme.colorScheme.onPrimaryContainer
         SeverityLevel.ADVISORY -> MaterialTheme.colorScheme.onSecondaryContainer
     }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,

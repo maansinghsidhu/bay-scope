@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.northfield.bayscope.BayScopeAction
 import com.northfield.bayscope.BayScopeUiState
 import com.northfield.bayscope.BuildConfig
 import com.northfield.bayscope.data.ai.BayTriageResult
@@ -54,18 +55,7 @@ import com.northfield.bayscope.data.local.ThemeMode
 @Composable
 fun BayTriageAndProScreen(
     state: BayScopeUiState,
-    onTriageDtcChanged: (String) -> Unit,
-    onTriageObservationChanged: (String) -> Unit,
-    onPhotoSelected: (Bitmap?) -> Unit,
-    onRunAiTriage: () -> Unit,
-    onOpenPaywall: () -> Unit,
-    onToggleDebugPro: (Boolean) -> Unit,
-    onSignInGoogle: (Activity) -> Unit,
-    onSignOutGoogle: () -> Unit,
-    onSyncCloud: () -> Unit,
-    onSetThemeMode: (ThemeMode) -> Unit,
-    onSetDynamicColor: (Boolean) -> Unit,
-    onSetUseFahrenheit: (Boolean) -> Unit,
+    onAction: (BayScopeAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -74,12 +64,16 @@ fun BayTriageAndProScreen(
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicturePreview(),
     ) { bitmap ->
-        if (bitmap != null) onPhotoSelected(bitmap)
+        if (bitmap != null) onAction(BayScopeAction.TriagePhotoSelected(bitmap))
     }
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        if (granted) cameraLauncher.launch(null) else onPhotoSelected(createSampleBayDiagnosticBitmap())
+        if (granted) {
+            cameraLauncher.launch(null)
+        } else {
+            onAction(BayScopeAction.TriagePhotoSelected(createSampleBayDiagnosticBitmap()))
+        }
     }
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
@@ -88,7 +82,7 @@ fun BayTriageAndProScreen(
             val bmp = runCatching {
                 context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
             }.getOrNull()
-            if (bmp != null) onPhotoSelected(bmp)
+            if (bmp != null) onAction(BayScopeAction.TriagePhotoSelected(bmp))
         }
     }
 
@@ -99,31 +93,22 @@ fun BayTriageAndProScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        ProTierSummaryCard(
-            state = state,
-            onOpenPaywall = onOpenPaywall,
-            onToggleDebugPro = onToggleDebugPro,
-        )
+        ProTierSummaryCard(state = state, onAction = onAction)
         AiTriageCard(
             state = state,
-            onTriageDtcChanged = onTriageDtcChanged,
-            onTriageObservationChanged = onTriageObservationChanged,
+            onAction = onAction,
             onTakePhoto = { cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA) },
             onPickGallery = { galleryLauncher.launch("image/*") },
-            onLoadDemoPhoto = { onPhotoSelected(createSampleBayDiagnosticBitmap()) },
-            onRunAiTriage = onRunAiTriage,
         )
         CloudSyncCard(
             state = state,
-            onSignIn = { activity?.let(onSignInGoogle) },
-            onSignOut = onSignOutGoogle,
-            onSyncCloud = onSyncCloud,
+            onSignIn = { activity?.let { onAction(BayScopeAction.SignInGoogle(it)) } },
+            onSignOut = { onAction(BayScopeAction.SignOutGoogle) },
+            onSyncCloud = { onAction(BayScopeAction.SyncGarageToCloud) },
         )
         SettingsCard(
             state = state,
-            onSetThemeMode = onSetThemeMode,
-            onSetDynamicColor = onSetDynamicColor,
-            onSetUseFahrenheit = onSetUseFahrenheit,
+            onAction = onAction,
             onOpenPrivacy = {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_POLICY_URL))
                 runCatching { context.startActivity(intent) }
@@ -136,18 +121,14 @@ fun BayTriageAndProScreen(
 @Composable
 private fun ProTierSummaryCard(
     state: BayScopeUiState,
-    onOpenPaywall: () -> Unit,
-    onToggleDebugPro: (Boolean) -> Unit,
+    onAction: (BayScopeAction) -> Unit,
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -166,7 +147,7 @@ private fun ProTierSummaryCard(
                     )
                 }
                 Button(
-                    onClick = onOpenPaywall,
+                    onClick = { onAction(BayScopeAction.OpenPaywall) },
                     modifier = Modifier.testTag("upgrade_pro_btn"),
                 ) {
                     Text(if (state.entitlement.isPro) "Manage" else "Upgrade")
@@ -192,7 +173,7 @@ private fun ProTierSummaryCard(
                 }
                 Switch(
                     checked = state.entitlement.isDebugPreview,
-                    onCheckedChange = onToggleDebugPro,
+                    onCheckedChange = { onAction(BayScopeAction.SetDebugProPreview(it)) },
                     modifier = Modifier.testTag("pro_preview_switch"),
                 )
             }
@@ -204,22 +185,16 @@ private fun ProTierSummaryCard(
 @Composable
 private fun AiTriageCard(
     state: BayScopeUiState,
-    onTriageDtcChanged: (String) -> Unit,
-    onTriageObservationChanged: (String) -> Unit,
+    onAction: (BayScopeAction) -> Unit,
     onTakePhoto: () -> Unit,
     onPickGallery: () -> Unit,
-    onLoadDemoPhoto: () -> Unit,
-    onRunAiTriage: () -> Unit,
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = "GEMINI 2.5 FLASH MULTIMODAL BAY TRIAGE",
                 style = MaterialTheme.typography.labelMedium,
@@ -227,21 +202,17 @@ private fun AiTriageCard(
             )
             OutlinedTextField(
                 value = state.triageDtcInput,
-                onValueChange = onTriageDtcChanged,
+                onValueChange = { onAction(BayScopeAction.TriageDtcChanged(it)) },
                 label = { Text("OBD-II Fault Code") },
                 singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("triage_dtc_field"),
+                modifier = Modifier.fillMaxWidth().testTag("triage_dtc_field"),
             )
             OutlinedTextField(
                 value = state.triageObservation,
-                onValueChange = onTriageObservationChanged,
+                onValueChange = { onAction(BayScopeAction.TriageObservationChanged(it)) },
                 label = { Text("Bay observation (e.g. soot on plug #2, coolant crust)") },
                 maxLines = 3,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("triage_note_field"),
+                modifier = Modifier.fillMaxWidth().testTag("triage_note_field"),
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -257,7 +228,10 @@ private fun AiTriageCard(
                     Spacer(modifier = Modifier.padding(horizontal = 3.dp))
                     Text("Gallery")
                 }
-                OutlinedButton(onClick = onLoadDemoPhoto, modifier = Modifier.testTag("triage_demo_photo_btn")) {
+                OutlinedButton(
+                    onClick = { onAction(BayScopeAction.TriagePhotoSelected(createSampleBayDiagnosticBitmap())) },
+                    modifier = Modifier.testTag("triage_demo_photo_btn"),
+                ) {
                     Text("Sample Bay Photo")
                 }
             }
@@ -269,7 +243,7 @@ private fun AiTriageCard(
                 )
             }
             Button(
-                onClick = onRunAiTriage,
+                onClick = { onAction(BayScopeAction.RunAiBayTriage) },
                 enabled = !state.isTriageLoading,
                 modifier = Modifier.fillMaxWidth().testTag("run_ai_triage_btn"),
             ) {
@@ -294,18 +268,10 @@ private fun AiTriageResultBox(result: BayTriageResult) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = MaterialTheme.shapes.medium,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("triage_result_card"),
+        modifier = Modifier.fillMaxWidth().testTag("triage_result_card"),
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     text = result.headline,
                     style = MaterialTheme.typography.titleMedium,
@@ -318,11 +284,7 @@ private fun AiTriageResultBox(result: BayTriageResult) {
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
-            Text(
-                text = result.summary,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            Text(text = result.summary, style = MaterialTheme.typography.bodyMedium)
             if (result.warningNote.isNotBlank()) {
                 Text(
                     text = result.warningNote,
@@ -334,7 +296,6 @@ private fun AiTriageResultBox(result: BayTriageResult) {
                 Text(
                     text = "${check.rank}. ${check.title} (${check.confidencePct}%): ${check.instruction}",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
@@ -353,10 +314,7 @@ private fun CloudSyncCard(
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = "OPTIONAL GARAGE CLOUD SYNC (TENANT LOCKED)",
                 style = MaterialTheme.typography.labelMedium,
@@ -379,11 +337,7 @@ private fun CloudSyncCard(
                     }
                 }
                 is CloudSyncState.SignedIn -> {
-                    Text(
-                        text = "${sync.email} • ${sync.lastMessage}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                    Text(text = "${sync.email} • ${sync.lastMessage}", style = MaterialTheme.typography.bodyMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = onSyncCloud,
@@ -394,9 +348,7 @@ private fun CloudSyncCard(
                             Spacer(modifier = Modifier.padding(horizontal = 3.dp))
                             Text(if (sync.isSyncing) "Syncing..." else "Sync Now")
                         }
-                        OutlinedButton(onClick = onSignOut) {
-                            Text("Sign Out")
-                        }
+                        OutlinedButton(onClick = onSignOut) { Text("Sign Out") }
                     }
                 }
                 is CloudSyncState.Error -> {
@@ -405,9 +357,7 @@ private fun CloudSyncCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    OutlinedButton(onClick = onSignIn) {
-                        Text("Retry Google Sign-In")
-                    }
+                    OutlinedButton(onClick = onSignIn) { Text("Retry Google Sign-In") }
                 }
             }
         }
@@ -418,9 +368,7 @@ private fun CloudSyncCard(
 @Composable
 private fun SettingsCard(
     state: BayScopeUiState,
-    onSetThemeMode: (ThemeMode) -> Unit,
-    onSetDynamicColor: (Boolean) -> Unit,
-    onSetUseFahrenheit: (Boolean) -> Unit,
+    onAction: (BayScopeAction) -> Unit,
     onOpenPrivacy: () -> Unit,
 ) {
     Surface(
@@ -428,10 +376,7 @@ private fun SettingsCard(
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = "WORKSHOP PREFERENCES",
                 style = MaterialTheme.typography.labelMedium,
@@ -441,7 +386,7 @@ private fun SettingsCard(
                 ThemeMode.entries.forEach { mode ->
                     FilterChip(
                         selected = state.preferences.themeMode == mode,
-                        onClick = { onSetThemeMode(mode) },
+                        onClick = { onAction(BayScopeAction.SetThemeMode(mode)) },
                         label = { Text(mode.label) },
                         modifier = Modifier.testTag("theme_mode_${mode.name}"),
                     )
@@ -455,7 +400,7 @@ private fun SettingsCard(
                 Text("Material You Dynamic Color", style = MaterialTheme.typography.bodyLarge)
                 Switch(
                     checked = state.preferences.dynamicColor,
-                    onCheckedChange = onSetDynamicColor,
+                    onCheckedChange = { onAction(BayScopeAction.SetDynamicColor(it)) },
                     modifier = Modifier.testTag("dynamic_color_switch"),
                 )
             }
@@ -467,13 +412,11 @@ private fun SettingsCard(
                 Text("Coolant Temperature in °F", style = MaterialTheme.typography.bodyLarge)
                 Switch(
                     checked = state.preferences.useFahrenheit,
-                    onCheckedChange = onSetUseFahrenheit,
+                    onCheckedChange = { onAction(BayScopeAction.SetUseFahrenheit(it)) },
                     modifier = Modifier.testTag("temp_unit_switch"),
                 )
             }
-            OutlinedButton(onClick = onOpenPrivacy) {
-                Text("Privacy Policy")
-            }
+            OutlinedButton(onClick = onOpenPrivacy) { Text("Privacy Policy") }
         }
     }
 }
