@@ -169,7 +169,12 @@ private fun ProTierSummaryCard(
                     onClick = { onAction(BayScopeAction.OpenPaywall) },
                     modifier = Modifier.testTag("upgrade_pro_btn"),
                 ) {
-                    Text(stringResource(if (state.entitlement.isPro) R.string.action_manage else R.string.action_upgrade))
+                    val actionRes = if (state.entitlement.isPro) {
+                        R.string.action_manage
+                    } else {
+                        R.string.action_upgrade
+                    }
+                    Text(stringResource(actionRes))
                 }
             }
 
@@ -275,7 +280,12 @@ private fun AiTriageCard(
                     Icon(Icons.Default.AutoAwesome, contentDescription = null)
                     Spacer(modifier = Modifier.padding(horizontal = 4.dp))
                 }
-                Text(stringResource(if (state.entitlement.isPro) R.string.triage_run_btn else R.string.triage_run_pro_btn))
+                val runLabelRes = if (state.entitlement.isPro) {
+                    R.string.triage_run_btn
+                } else {
+                    R.string.triage_run_pro_btn
+                }
+                Text(stringResource(runLabelRes))
             }
             state.triageResult?.let { result -> AiTriageResultBox(result = result) }
         }
