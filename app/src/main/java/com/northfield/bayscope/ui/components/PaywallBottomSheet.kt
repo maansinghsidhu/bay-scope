@@ -29,6 +29,8 @@ import com.northfield.bayscope.data.billing.BillingProductUi
 import com.northfield.bayscope.data.billing.EntitlementState
 import com.northfield.bayscope.data.billing.PlanOption
 
+
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProPaywallBottomSheet(

@@ -52,6 +52,8 @@ import com.northfield.bayscope.data.ai.BayTriageResult
 import com.northfield.bayscope.data.cloud.CloudSyncState
 import com.northfield.bayscope.data.local.ThemeMode
 
+
+
 @Composable
 fun BayTriageAndProScreen(
     state: BayScopeUiState,

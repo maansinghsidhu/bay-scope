@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+
+
 interface EntitlementRepository {
     val entitlementState: StateFlow<EntitlementState>
     fun startConnection()

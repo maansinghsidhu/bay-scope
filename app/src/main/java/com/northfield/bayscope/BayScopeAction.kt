@@ -7,6 +7,8 @@ import com.northfield.bayscope.data.local.ThemeMode
 import com.northfield.bayscope.domain.BayAtlasMode
 import com.northfield.bayscope.domain.FreezeFrameInput
 
+
+
 sealed interface BayScopeAction {
     data class DtcInputChanged(val value: String) : BayScopeAction
     data class SelectPresetDtc(val code: String) : BayScopeAction

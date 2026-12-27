@@ -2,6 +2,8 @@ package com.northfield.bayscope.domain
 
 import kotlinx.serialization.Serializable
 
+
+
 /**
  * Primary SAE J2012 fault system prefix.
  */

@@ -38,6 +38,8 @@ import com.northfield.bayscope.domain.SparkPlugCondition
 import com.northfield.bayscope.ui.components.FluidLeakWheelComparator
 import com.northfield.bayscope.ui.components.SparkPlugVisualComparator
 
+
+
 @Composable
 fun BayAtlasScreen(
     state: BayScopeUiState,

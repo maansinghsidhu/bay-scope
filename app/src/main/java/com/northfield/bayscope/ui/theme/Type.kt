@@ -8,6 +8,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.northfield.bayscope.R
 
+
+
 val BarlowCondensedFamily = FontFamily(
     Font(R.font.barlow_condensed_regular, FontWeight.Normal),
     Font(R.font.barlow_condensed_semibold, FontWeight.SemiBold),

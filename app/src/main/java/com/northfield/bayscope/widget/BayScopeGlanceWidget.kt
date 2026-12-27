@@ -33,6 +33,8 @@ import com.northfield.bayscope.MainActivity
 import com.northfield.bayscope.data.local.UserPreferencesRepository
 import com.northfield.bayscope.data.local.UserPreferencesState
 
+
+
 class BayScopeGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {

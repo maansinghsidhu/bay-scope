@@ -11,6 +11,8 @@ import com.northfield.bayscope.domain.ObdDtcCatalog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+
+
 enum class TriageSource(val badge: String) {
     GEMINI_2_5_FLASH("Gemini 2.5 Flash Live"),
     OFFLINE_HEURISTIC("Offline Workshop Fallback"),

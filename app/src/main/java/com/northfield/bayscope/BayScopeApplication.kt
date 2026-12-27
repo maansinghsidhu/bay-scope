@@ -11,6 +11,8 @@ import com.northfield.bayscope.data.export.MechanicHandoffExporter
 import com.northfield.bayscope.data.local.BayScopeDatabase
 import com.northfield.bayscope.data.local.UserPreferencesRepository
 
+
+
 class AppContainer(application: Application) {
     val database: BayScopeDatabase by lazy { BayScopeDatabase.getInstance(application) }
     val preferencesRepository: UserPreferencesRepository by lazy {

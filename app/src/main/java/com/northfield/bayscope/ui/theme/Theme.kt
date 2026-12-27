@@ -9,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.northfield.bayscope.data.local.ThemeMode
 
+
+
 @Composable
 fun BayScopeTheme(
     themeMode: ThemeMode = ThemeMode.DARK,

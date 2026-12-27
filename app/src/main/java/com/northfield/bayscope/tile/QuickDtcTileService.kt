@@ -8,6 +8,8 @@ import android.service.quicksettings.TileService
 import com.northfield.bayscope.MainActivity
 import com.northfield.bayscope.R
 
+
+
 /**
  * Quick Settings Tile ('Quick DTC Lookup') launching directly into BayScope's Command Deck.
  */

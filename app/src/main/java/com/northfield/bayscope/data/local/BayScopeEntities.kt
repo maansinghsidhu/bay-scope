@@ -15,6 +15,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
 
+
+
 @Entity(tableName = "vehicles")
 data class VehicleEntity(
     @PrimaryKey val id: String,
