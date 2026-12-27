@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BayScope</string>
+    <string name="tile_quick_dtc">快速DTC查询</string>
+    <string name="widget_name">BayScope OBD-II 状态</string>
+    <string name="widget_description">显示车辆健康评分、最新解码的OBD-II故障码及快捷启动按钮。</string>
+    <string name="shortcut_decode_short">解码DTC</string>
+    <string name="shortcut_decode_long">打开OBD-II故障码解码器</string>
+    <string name="shortcut_atlas_short"> engine图谱</string>
+    <string name="shortcut_atlas_long">fluid泄露与火花塞对比工具</string>
+    <string name="shortcut_triage_short">AI舱内诊断</string>
+    <string name="shortcut_triage_long">运行Gemini发动机舱图像诊断</string>
+</resources>

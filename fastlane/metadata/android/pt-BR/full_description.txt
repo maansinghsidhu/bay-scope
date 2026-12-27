@@ -1,0 +1,8 @@
+BayScope é um painel de diagnóstico automotivo offline que combina um decodificador de códigos SAE J2012 com cálculos de combustível (STFT/LTFT) e um atlas visual de desgaste do motor.
+
+Recursos:
+- Decodificador offline completo de códigos OBD-II.
+- Calculadora de plausibilidade de congelamento de tela.
+- Atlas visual de velas, correias e vazamentos de fluidos.
+- Exportação de relatórios em CSV.
+- Versão Pro: Triagem multimodal com Gemini 2.5 Flash e sincronização na nuvem.

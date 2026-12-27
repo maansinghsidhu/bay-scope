@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BayScope</string>
+    <string name="tile_quick_dtc">بحث DTC سريع</string>
+    <string name="widget_name">حالة OBD-II BayScope</string>
+    <string name="widget_description">يعرض درجة سلامة السيارة، آخر رمز OBD-II تم فكه، وأزرار التشغيل السريع.</string>
+    <string name="shortcut_decode_short">فك رمز DTC</string>
+    <string name="shortcut_decode_long">فتح فاحص أخطاء OBD-II</string>
+    <string name="shortcut_atlas_short">أطلس المحرك</string>
+    <string name="shortcut_atlas_long">مقارن التسريب وشمعات الإشعال</string>
+    <string name="shortcut_triage_short">فرز الذكاء الاصطناعي</string>
+    <string name="shortcut_triage_long">تشغيل فحص Gemini لحيز المحرك</string>
+</resources>

@@ -1,0 +1,8 @@
+BayScope è un avanzato strumento di diagnosi auto offline che unisce un decodificatore SAE J2012 a calcoli di plausibilità dei parametri e a un atlante visivo dell'usura del vano motore.
+
+Caratteristiche:
+- Decodificatore OBD-II offline completo.
+- Calcolatore di assetto carburante e fermo immagine.
+- Atlante visivo di candele, cinghie e perdite di fluidi.
+- Esportazione log in CSV.
+- Versione Pro: Triage multimodale Gemini 2.5 Flash e sincronizzazione cloud.

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BayScope</string>
+    <string name="tile_quick_dtc">त्वरित DTC लुकअप</string>
+    <string name="widget_name">BayScope OBD-II स्थिति</string>
+    <string name="widget_description">वाहन स्वास्थ्य स्कोर, नवीनतम डिकोड किया गया OBD-II कोड और त्वरित लॉन्च बटन दिखाता है।</string>
+    <string name="shortcut_decode_short">DTC डिकोड करें</string>
+    <string name="shortcut_decode_long">OBD-II फॉल्ट डिकोडर खोलें</string>
+    <string name="shortcut_atlas_short">बे एटलस</string>
+    <string name="shortcut_atlas_long">लिक और स्पार्क-प्लग तुलना टूल</string>
+    <string name="shortcut_triage_short">AI बे जाँच</string>
+    <string name="shortcut_triage_long">Gemini इंजन बे फोटो ट्राइएज चलाएं</string>
+</resources>

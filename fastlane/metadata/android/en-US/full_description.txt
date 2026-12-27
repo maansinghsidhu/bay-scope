@@ -1,0 +1,10 @@
+BayScope is an advanced offline-first automotive diagnostic command deck built for DIY mechanics and workshop professionals. It pairs a robust offline SAE J2012 P/B/C/U fault code decoder with freeze-frame plausibility calculations and an interactive engine-bay wear atlas.
+
+Key Features:
+- Complete offline SAE J2012 P/B/C/U OBD-II fault code decoder with likely-cause probability ranking.
+- Freeze-frame fuel-trim (STFT/LTFT) and coolant-plausibility calculator for DIY triage.
+- Visual engine-bay wear atlas covering spark-plug deposit reads, serpentine belt rib cracks, and leak-fluid color ID.
+- Single-vehicle diagnostic session log with plain-text & CSV mechanic handoff note export.
+- Pro Tier: Gemini 2.5 Flash multimodal correlation of OBD-II codes/freeze-frames with engine-bay wear & leak photos.
+- Multi-device garage backup & sync via Firebase Auth and Cloud Firestore.
+- Branded Mechanic Handoff PDF brief combining DTC freeze-frame telemetry with annotated bay photos.

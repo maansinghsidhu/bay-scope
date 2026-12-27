@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BayScope</string>
+    <string name="tile_quick_dtc">Quick DTC Lookup</string>
+    <string name="widget_name">BayScope OBD-II Status</string>
+    <string name="widget_description">Shows active vehicle health score, latest decoded OBD-II code, and quick launch buttons.</string>
+    <string name="shortcut_decode_short">Decode DTC</string>
+    <string name="shortcut_decode_long">Open OBD-II Fault Decoder</string>
+    <string name="shortcut_atlas_short">Bay Atlas</string>
+    <string name="shortcut_atlas_long">Leak &amp; Spark-Plug Comparator</string>
+    <string name="shortcut_triage_short">AI Bay Check</string>
+    <string name="shortcut_triage_long">Run Gemini Bay Photo Triage</string>
+</resources>

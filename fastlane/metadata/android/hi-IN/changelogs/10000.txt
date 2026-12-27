@@ -1,0 +1,1 @@
+Initial release of BayScope with offline SAE J2012 decoding, freeze-frame calculator, engine bay atlas, and Pro Gemini AI triage.

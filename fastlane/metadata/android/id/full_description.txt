@@ -1,0 +1,8 @@
+BayScope adalah alat diagnostik otomotif offline tingkat lanjut yang menggabungkan dekoder kode SAE J2012, kalkulator parameter trim bahan bakar, dan atlas visual komponen ruang mesin.
+
+Fitur Utama:
+- Dekoder kode OBD-II offline lengkap.
+- Kalkulator plausibilitas freeze-frame.
+- Atlas visual keausan busi, tali kipas, dan cairan bocor.
+- Ekspor catatan sesi ke CSV.
+- Tier Pro: Triase multimodal Gemini 2.5 Flash dan sinkronisasi awan.

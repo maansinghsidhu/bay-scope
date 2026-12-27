@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BayScope</string>
+    <string name="tile_quick_dtc">Pencarian DTC Cepat</string>
+    <string name="widget_name">Status OBD-II BayScope</string>
+    <string name="widget_description">Menampilkan skor kesehatan kendaraan, kode OBD-II terbaru, dan tombol cepat.</string>
+    <string name="shortcut_decode_short">Dekode DTC</string>
+    <string name="shortcut_decode_long">Buka Dekoder Kerusakan OBD-II</string>
+    <string name="shortcut_atlas_short">Atlas Mesin</string>
+    <string name="shortcut_atlas_long">Komparator Kebocoran &amp; Busi</string>
+    <string name="shortcut_triage_short">Triase AI</string>
+    <string name="shortcut_triage_long">Jalankan Triase Gemini Ruang Mesin</string>
+</resources>

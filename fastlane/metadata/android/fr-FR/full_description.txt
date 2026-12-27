@@ -1,0 +1,8 @@
+BayScope est un outil de diagnostic automobile complet associant un décodeur de pannes SAE J2012 hors ligne à des calculs de mélange air-carburant et un atlas visuel de l’usure du compartiment moteur.
+
+Fonctionnalités :
+- Décodeur OBD-II hors ligne complet.
+- Calculateur de plausibilité des données figées.
+- Atlas visuel des bougies, courroies et fuites.
+- Export des rapports en CSV.
+- Version Pro : Triage multimodal par Gemini 2.5 Flash et synchronisation Cloud.

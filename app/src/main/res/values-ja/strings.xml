@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BayScope</string>
+    <string name="tile_quick_dtc">クイックDTC検索</string>
+    <string name="widget_name">BayScope OBD-II ステータス</string>
+    <string name="widget_description">車両の健康スコア、最新のデコード済みOBD-IIコード、クイック起動ボタンを表示します。</string>
+    <string name="shortcut_decode_short">DTCデコード</string>
+    <string name="shortcut_decode_long">OBD-II故障コードデコーダーを開く</string>
+    <string name="shortcut_atlas_short">ベイアトラス</string>
+    <string name="shortcut_atlas_long">オイル漏れ＆スパークプラグ比較ツール</string>
+    <string name="shortcut_triage_short">AIベイ診断</string>
+    <string name="shortcut_triage_long">Geminiエンジンベイ写真診断を実行</string>
+</resources>

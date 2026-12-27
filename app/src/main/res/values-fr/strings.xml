@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BayScope</string>
+    <string name="tile_quick_dtc">Recherche DTC Rapide</string>
+    <string name="widget_name">État OBD-II BayScope</string>
+    <string name="widget_description">Affiche le score de santé du véhicule, le dernier code OBD-II décodé et les accès rapides.</string>
+    <string name="shortcut_decode_short">Décoder DTC</string>
+    <string name="shortcut_decode_long">Ouvrir le décodeur de pannes OBD-II</string>
+    <string name="shortcut_atlas_short">Atlas Moteur</string>
+    <string name="shortcut_atlas_long">Comparateur de fuites et bougies</string>
+    <string name="shortcut_triage_short">Triage IA</string>
+    <string name="shortcut_triage_long">Lancer le triage Gemini du compartiment</string>
+</resources>
