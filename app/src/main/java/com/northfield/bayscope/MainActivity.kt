@@ -237,7 +237,7 @@ private fun BayScopeBottomBar(
                 selected = activeDestination == dest,
                 onClick = { onSelect(dest) },
                 icon = { Icon(dest.icon, contentDescription = dest.label) },
-                label = { Text(dest.label, maxLines = 1) },
+                label = { Text(dest.label, softWrap = true) },
                 modifier = Modifier.testTag(dest.tag),
             )
         }

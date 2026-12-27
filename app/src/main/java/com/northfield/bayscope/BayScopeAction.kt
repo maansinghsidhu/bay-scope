@@ -58,4 +58,5 @@ sealed interface BayScopeAction {
     data object RestorePurchases : BayScopeAction
     data object RefreshPurchasesOnResume : BayScopeAction
     data object ClearBanner : BayScopeAction
+    data class ShowBanner(val message: String) : BayScopeAction
 }

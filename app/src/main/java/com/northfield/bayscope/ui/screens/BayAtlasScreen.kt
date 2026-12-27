@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.northfield.bayscope.BayScopeAction
 import com.northfield.bayscope.BayScopeUiState
@@ -68,7 +69,11 @@ fun BayAtlasScreen(
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = BayAtlasMode.entries.size),
                     modifier = Modifier.testTag("atlas_mode_${mode.name}"),
                 ) {
-                    Text(mode.label, maxLines = 1)
+                    Text(
+                        text = mode.label,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.northfield.bayscope.ui.screens
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -39,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -51,6 +53,9 @@ import com.northfield.bayscope.BuildConfig
 import com.northfield.bayscope.data.ai.BayTriageResult
 import com.northfield.bayscope.data.cloud.CloudSyncState
 import com.northfield.bayscope.data.local.ThemeMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 
 
@@ -62,6 +67,7 @@ fun BayTriageAndProScreen(
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
+    val scope = rememberCoroutineScope()
 
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicturePreview(),
@@ -75,16 +81,21 @@ fun BayTriageAndProScreen(
             cameraLauncher.launch(null)
         } else {
             onAction(BayScopeAction.TriagePhotoSelected(createSampleBayDiagnosticBitmap()))
+            onAction(BayScopeAction.ShowBanner("Camera permission denied — loaded sample bay image instead."))
         }
     }
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
     ) { uri: Uri? ->
         if (uri != null) {
-            val bmp = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
-            }.getOrNull()
-            if (bmp != null) onAction(BayScopeAction.TriagePhotoSelected(bmp))
+            scope.launch {
+                val bmp = decodeDownsampledBitmap(context, uri)
+                if (bmp != null) {
+                    onAction(BayScopeAction.TriagePhotoSelected(bmp))
+                } else {
+                    onAction(BayScopeAction.ShowBanner("Could not decode selected image."))
+                }
+            }
         }
     }
 
@@ -113,7 +124,9 @@ fun BayTriageAndProScreen(
             onAction = onAction,
             onOpenPrivacy = {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_POLICY_URL))
-                runCatching { context.startActivity(intent) }
+                runCatching { context.startActivity(intent) }.onFailure {
+                    onAction(BayScopeAction.ShowBanner("No browser available. Visit northfield-software-ltd privacy."))
+                }
             },
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -399,7 +412,11 @@ private fun SettingsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Material You Dynamic Color", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = "Material You Dynamic Color",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
                 Switch(
                     checked = state.preferences.dynamicColor,
                     onCheckedChange = { onAction(BayScopeAction.SetDynamicColor(it)) },
@@ -411,7 +428,11 @@ private fun SettingsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Coolant Temperature in °F", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = "Coolant Temperature in °F",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
                 Switch(
                     checked = state.preferences.useFahrenheit,
                     onCheckedChange = { onAction(BayScopeAction.SetUseFahrenheit(it)) },
@@ -422,6 +443,25 @@ private fun SettingsCard(
         }
     }
 }
+
+private suspend fun decodeDownsampledBitmap(context: Context, uri: Uri): Bitmap? =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, boundsOpts)
+            }
+            var sample = 1
+            val maxDim = maxOf(boundsOpts.outWidth, boundsOpts.outHeight)
+            while (maxDim / sample > 1024) {
+                sample *= 2
+            }
+            val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
+            context.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, decodeOpts)
+            }
+        }.getOrNull()
+    }
 
 private fun createSampleBayDiagnosticBitmap(): Bitmap {
     val bmp = Bitmap.createBitmap(320, 200, Bitmap.Config.ARGB_8888)

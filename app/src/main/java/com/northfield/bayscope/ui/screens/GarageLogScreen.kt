@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,9 +57,9 @@ fun GarageLogScreen(
     onBuildBackupJson: () -> String,
     modifier: Modifier = Modifier,
 ) {
-    var showAddVehicleDialog by remember { mutableStateOf(false) }
-    var showJsonBackupDialog by remember { mutableStateOf(false) }
-    var pendingDeleteSessionId by remember { mutableStateOf<String?>(null) }
+    var showAddVehicleDialog by rememberSaveable { mutableStateOf(false) }
+    var showJsonBackupDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingDeleteSessionId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val filteredSessions = remember(state.sessions, state.logFilterQuery) {
         val q = state.logFilterQuery.trim().lowercase()
@@ -152,6 +153,7 @@ private fun VehicleFleetHeader(
             text = "GARAGE FLEET & HANDOFF LOG",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
         )
         OutlinedButton(onClick = onOpenAddVehicle, modifier = Modifier.testTag("add_vehicle_btn")) {
             Icon(Icons.Default.Add, contentDescription = null)
@@ -379,17 +381,20 @@ private fun AddVehicleDialog(
     onDismiss: () -> Unit,
     onConfirm: (String, Int, String, String, Int) -> Unit,
 ) {
-    var name by remember { mutableStateOf("") }
-    var yearText by remember { mutableStateOf("2020") }
-    var makeModel by remember { mutableStateOf("") }
-    var engineCode by remember { mutableStateOf("") }
-    var odometerText by remember { mutableStateOf("50000") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var yearText by rememberSaveable { mutableStateOf("2020") }
+    var makeModel by rememberSaveable { mutableStateOf("") }
+    var engineCode by rememberSaveable { mutableStateOf("") }
+    var odometerText by rememberSaveable { mutableStateOf("50000") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add Garage Vehicle") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -452,12 +457,15 @@ private fun JsonBackupDialog(
     onDismiss: () -> Unit,
     onImport: (String) -> Unit,
 ) {
-    var payloadText by remember { mutableStateOf(initialExportJson) }
+    var payloadText by rememberSaveable { mutableStateOf(initialExportJson) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("JSON Garage Backup / Restore") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text(
                     text = "Copy JSON to back up, or paste a BayScope JSON payload (max 1 MB) to restore.",
                     style = MaterialTheme.typography.bodyMedium,

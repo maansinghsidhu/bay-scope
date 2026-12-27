@@ -3,9 +3,12 @@ package com.northfield.bayscope
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.northfield.bayscope.data.ai.BayAiRepository
 import com.northfield.bayscope.data.ai.BayTriageRequest
 import com.northfield.bayscope.data.ai.BayTriageResult
@@ -29,7 +32,6 @@ import com.northfield.bayscope.domain.BayAtlasMode
 import com.northfield.bayscope.domain.BayScopeBackupPayload
 import com.northfield.bayscope.domain.BayVisualAtlasCatalog
 import com.northfield.bayscope.domain.DtcDecodeResult
-import com.northfield.bayscope.domain.DtcDefinition
 import com.northfield.bayscope.domain.ExportSanitizer
 import com.northfield.bayscope.domain.FreezeFrameInput
 import com.northfield.bayscope.domain.FreezeFramePlausibilityEngine
@@ -45,12 +47,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-
 data class BayScopeUiState(
     val dtcInput: String = "P0171",
     val decodeResult: DtcDecodeResult = ObdDtcCatalog.decode("P0171"),
-    val catalogSearchQuery: String = "",
-    val catalogMatches: List<DtcDefinition> = ObdDtcCatalog.catalog,
     val freezeFrameInput: FreezeFrameInput = FreezeFrameInput(),
     val freezeFrameReport: FreezeFrameReport = FreezeFramePlausibilityEngine.evaluate(FreezeFrameInput()),
     val sessionNoteInput: String = "",
@@ -79,7 +78,6 @@ data class BayScopeUiState(
 private data class LocalWorkState(
     val dtcInput: String = "P0171",
     val decodeResult: DtcDecodeResult = ObdDtcCatalog.decode("P0171"),
-    val catalogSearchQuery: String = "",
     val freezeFrameInput: FreezeFrameInput = FreezeFrameInput(),
     val sessionNoteInput: String = "",
     val atlasMode: BayAtlasMode = BayAtlasMode.LEAK_WHEEL,
@@ -106,6 +104,7 @@ private data class DbSnapshot(
 
 class BayScopeViewModel(
     application: Application,
+    private val savedStateHandle: SavedStateHandle,
     private val dao: BayScopeDao,
     private val inspectionDao: BayInspectionDao,
     private val preferencesRepository: UserPreferencesRepository,
@@ -115,7 +114,27 @@ class BayScopeViewModel(
     private val exporter: MechanicHandoffExporter,
 ) : AndroidViewModel(application) {
 
-    private val workState = MutableStateFlow(LocalWorkState())
+    private val initialDtc = savedStateHandle.get<String>(KEY_DTC_INPUT) ?: "P0171"
+    private val initialModeName = savedStateHandle.get<String>(KEY_ATLAS_MODE)
+    private val workState = MutableStateFlow(
+        LocalWorkState(
+            dtcInput = initialDtc,
+            decodeResult = ObdDtcCatalog.decode(initialDtc),
+            sessionNoteInput = savedStateHandle.get<String>(KEY_SESSION_NOTE) ?: "",
+            atlasMode = BayAtlasMode.entries.firstOrNull { it.name == initialModeName }
+                ?: BayAtlasMode.LEAK_WHEEL,
+            selectedFluidId = savedStateHandle.get<String>(KEY_FLUID_ID)
+                ?: BayVisualAtlasCatalog.fluidLeaks.first().id,
+            selectedPlugId = savedStateHandle.get<String>(KEY_PLUG_ID)
+                ?: BayVisualAtlasCatalog.sparkPlugConditions.first().id,
+            selectedBeltId = savedStateHandle.get<String>(KEY_BELT_ID)
+                ?: BayVisualAtlasCatalog.beltWearConditions.first().id,
+            logFilterQuery = savedStateHandle.get<String>(KEY_LOG_FILTER) ?: "",
+            triageDtcInput = savedStateHandle.get<String>(KEY_TRIAGE_DTC) ?: initialDtc,
+            triageObservation = savedStateHandle.get<String>(KEY_TRIAGE_OBS) ?: "",
+            showPaywall = savedStateHandle.get<Boolean>(KEY_SHOW_PAYWALL) ?: false,
+        ),
+    )
 
     private val dbCombinedFlow = combine(
         dao.observeVehicles(),
@@ -148,8 +167,6 @@ class BayScopeViewModel(
         BayScopeUiState(
             dtcInput = work.dtcInput,
             decodeResult = work.decodeResult,
-            catalogSearchQuery = work.catalogSearchQuery,
-            catalogMatches = ObdDtcCatalog.search(work.catalogSearchQuery),
             freezeFrameInput = work.freezeFrameInput,
             freezeFrameReport = FreezeFramePlausibilityEngine.evaluate(work.freezeFrameInput),
             sessionNoteInput = work.sessionNoteInput,
@@ -232,6 +249,7 @@ class BayScopeViewModel(
             BayScopeAction.RestorePurchases,
             BayScopeAction.RefreshPurchasesOnResume,
             BayScopeAction.ClearBanner,
+            is BayScopeAction.ShowBanner,
             -> handleSettingsAndBillingAction(action)
         }
     }
@@ -240,6 +258,8 @@ class BayScopeViewModel(
         when (action) {
             is BayScopeAction.DtcInputChanged -> {
                 val cleaned = action.value.uppercase().take(6)
+                savedStateHandle[KEY_DTC_INPUT] = cleaned
+                savedStateHandle[KEY_TRIAGE_DTC] = cleaned
                 workState.update {
                     it.copy(
                         dtcInput = cleaned,
@@ -248,17 +268,24 @@ class BayScopeViewModel(
                     )
                 }
             }
-            is BayScopeAction.SelectPresetDtc -> workState.update {
-                it.copy(
-                    dtcInput = action.code,
-                    decodeResult = ObdDtcCatalog.decode(action.code),
-                    triageDtcInput = action.code,
-                )
+            is BayScopeAction.SelectPresetDtc -> {
+                savedStateHandle[KEY_DTC_INPUT] = action.code
+                savedStateHandle[KEY_TRIAGE_DTC] = action.code
+                workState.update {
+                    it.copy(
+                        dtcInput = action.code,
+                        decodeResult = ObdDtcCatalog.decode(action.code),
+                        triageDtcInput = action.code,
+                    )
+                }
             }
             is BayScopeAction.UpdateFreezeFrame ->
                 workState.update { it.copy(freezeFrameInput = action.transform(it.freezeFrameInput)) }
-            is BayScopeAction.SessionNoteChanged ->
-                workState.update { it.copy(sessionNoteInput = action.note.take(400)) }
+            is BayScopeAction.SessionNoteChanged -> {
+                val clipped = action.note.take(400)
+                savedStateHandle[KEY_SESSION_NOTE] = clipped
+                workState.update { it.copy(sessionNoteInput = clipped) }
+            }
             BayScopeAction.SaveDiagnosticSession -> saveCurrentDiagnosticSession()
             is BayScopeAction.DeleteSession ->
                 viewModelScope.launch { dao.deleteSession(action.sessionId) }
@@ -268,22 +295,32 @@ class BayScopeViewModel(
 
     private fun handleAtlasAndLogAction(action: BayScopeAction) {
         when (action) {
-            is BayScopeAction.SetAtlasMode ->
+            is BayScopeAction.SetAtlasMode -> {
+                savedStateHandle[KEY_ATLAS_MODE] = action.mode.name
                 workState.update { it.copy(atlasMode = action.mode) }
-            is BayScopeAction.SelectFluidLeak ->
+            }
+            is BayScopeAction.SelectFluidLeak -> {
+                savedStateHandle[KEY_FLUID_ID] = action.id
                 workState.update { it.copy(selectedFluidId = action.id) }
-            is BayScopeAction.SelectSparkPlug ->
+            }
+            is BayScopeAction.SelectSparkPlug -> {
+                savedStateHandle[KEY_PLUG_ID] = action.id
                 workState.update { it.copy(selectedPlugId = action.id) }
-            is BayScopeAction.SelectBeltWear ->
+            }
+            is BayScopeAction.SelectBeltWear -> {
+                savedStateHandle[KEY_BELT_ID] = action.id
                 workState.update { it.copy(selectedBeltId = action.id) }
+            }
             BayScopeAction.SaveAtlasInspection -> saveCurrentAtlasInspection()
             is BayScopeAction.DeleteInspection ->
                 viewModelScope.launch { inspectionDao.deleteInspection(action.inspectionId) }
             is BayScopeAction.SelectVehicle ->
                 viewModelScope.launch { preferencesRepository.setActiveVehicleId(action.vehicleId) }
             is BayScopeAction.AddVehicle -> addVehicle(action)
-            is BayScopeAction.LogFilterChanged ->
+            is BayScopeAction.LogFilterChanged -> {
+                savedStateHandle[KEY_LOG_FILTER] = action.query
                 workState.update { it.copy(logFilterQuery = action.query) }
+            }
             BayScopeAction.ExportTextHandoff -> exportPlainTextHandoff()
             BayScopeAction.ExportCsvHandoff -> exportFileHandoff(isPdf = false)
             BayScopeAction.ExportPdfHandoff -> exportFileHandoff(isPdf = true)
@@ -294,10 +331,16 @@ class BayScopeViewModel(
 
     private fun handleAiAndCloudAction(action: BayScopeAction) {
         when (action) {
-            is BayScopeAction.TriageDtcChanged ->
-                workState.update { it.copy(triageDtcInput = action.code.uppercase().take(6)) }
-            is BayScopeAction.TriageObservationChanged ->
-                workState.update { it.copy(triageObservation = action.text.take(400)) }
+            is BayScopeAction.TriageDtcChanged -> {
+                val cleaned = action.code.uppercase().take(6)
+                savedStateHandle[KEY_TRIAGE_DTC] = cleaned
+                workState.update { it.copy(triageDtcInput = cleaned) }
+            }
+            is BayScopeAction.TriageObservationChanged -> {
+                val clipped = action.text.take(400)
+                savedStateHandle[KEY_TRIAGE_OBS] = clipped
+                workState.update { it.copy(triageObservation = clipped) }
+            }
             is BayScopeAction.TriagePhotoSelected ->
                 workState.update { it.copy(triagePhoto = action.bitmap) }
             BayScopeAction.RunAiBayTriage -> runAiBayTriage()
@@ -320,10 +363,14 @@ class BayScopeViewModel(
                 viewModelScope.launch { preferencesRepository.setUseFahrenheit(action.enabled) }
             is BayScopeAction.SetDebugProPreview ->
                 entitlementRepository.setDebugProPreview(action.enabled)
-            BayScopeAction.OpenPaywall ->
+            BayScopeAction.OpenPaywall -> {
+                savedStateHandle[KEY_SHOW_PAYWALL] = true
                 workState.update { it.copy(showPaywall = true) }
-            BayScopeAction.DismissPaywall ->
+            }
+            BayScopeAction.DismissPaywall -> {
+                savedStateHandle[KEY_SHOW_PAYWALL] = false
                 workState.update { it.copy(showPaywall = false) }
+            }
             is BayScopeAction.LaunchBillingPurchase ->
                 entitlementRepository.launchPurchase(action.activity, action.plan)
             BayScopeAction.RestorePurchases ->
@@ -332,6 +379,7 @@ class BayScopeViewModel(
                 entitlementRepository.refreshPurchases()
             BayScopeAction.ClearBanner ->
                 workState.update { it.copy(bannerMessage = null) }
+            is BayScopeAction.ShowBanner -> setBanner(action.message)
             else -> Unit
         }
     }
@@ -399,6 +447,7 @@ class BayScopeViewModel(
                     createdAtEpochMs = System.currentTimeMillis(),
                 ),
             )
+            savedStateHandle[KEY_SESSION_NOTE] = ""
             preferencesRepository.updateWidgetSummary(decoded.code, decoded.title, vehicle.name, score)
             BayScopeGlanceWidget.refreshAll(getApplication())
             workState.update {
@@ -446,6 +495,7 @@ class BayScopeViewModel(
     private fun addVehicle(action: BayScopeAction.AddVehicle) {
         val snapshot = uiState.value
         if (!snapshot.entitlement.isPro && snapshot.vehicles.isNotEmpty()) {
+            savedStateHandle[KEY_SHOW_PAYWALL] = true
             workState.update {
                 it.copy(
                     showPaywall = true,
@@ -488,6 +538,7 @@ class BayScopeViewModel(
     private fun exportFileHandoff(isPdf: Boolean) {
         val snapshot = uiState.value
         if (isPdf && !snapshot.entitlement.isPro) {
+            savedStateHandle[KEY_SHOW_PAYWALL] = true
             workState.update { it.copy(showPaywall = true) }
             return
         }
@@ -519,57 +570,69 @@ class BayScopeViewModel(
         }
         val payload = parsed.getOrThrow()
         viewModelScope.launch {
-            payload.vehicles.forEach { v ->
-                dao.upsertVehicle(
-                    VehicleEntity(
-                        id = v.id,
-                        name = v.name,
-                        year = v.year,
-                        makeModel = v.makeModel,
-                        engineCode = v.engineCode,
-                        odometerMiles = v.odometerMiles,
-                        createdAtEpochMs = System.currentTimeMillis(),
-                    ),
-                )
+            runCatching {
+                val existingIds = dao.getVehiclesOnce().map { it.id }.toSet()
+                val knownVehicleIds = existingIds + payload.vehicles.map { it.id }.toSet()
+                val fallbackVehicleId = existingIds.firstOrNull() ?: UserPreferencesState.DEFAULT_VEHICLE_ID
+
+                payload.vehicles.forEach { v ->
+                    dao.upsertVehicle(
+                        VehicleEntity(
+                            id = v.id,
+                            name = v.name,
+                            year = v.year,
+                            makeModel = v.makeModel,
+                            engineCode = v.engineCode,
+                            odometerMiles = v.odometerMiles,
+                            createdAtEpochMs = System.currentTimeMillis(),
+                        ),
+                    )
+                }
+                payload.sessions.forEach { s ->
+                    val targetVehicleId = if (s.vehicleId in knownVehicleIds) s.vehicleId else fallbackVehicleId
+                    dao.upsertSession(
+                        DiagnosticSessionEntity(
+                            id = s.id,
+                            vehicleId = targetVehicleId,
+                            dtcCode = s.dtcCode,
+                            dtcTitle = s.dtcTitle,
+                            severity = s.severity,
+                            stftB1Pct = s.stftB1Pct,
+                            ltftB1Pct = s.ltftB1Pct,
+                            coolantWarmC = s.coolantWarmC,
+                            chargingV = s.chargingV,
+                            healthScore = s.healthScore,
+                            notes = s.notes,
+                            createdAtEpochMs = s.createdAtEpochMs,
+                        ),
+                    )
+                }
+                payload.inspections.forEach { ins ->
+                    val targetVehicleId = if (ins.vehicleId in knownVehicleIds) ins.vehicleId else fallbackVehicleId
+                    inspectionDao.upsertInspection(
+                        BayInspectionEntity(
+                            id = ins.id,
+                            vehicleId = targetVehicleId,
+                            mode = ins.mode,
+                            findingName = ins.findingName,
+                            severity = ins.severity,
+                            notes = ins.notes,
+                            createdAtEpochMs = ins.createdAtEpochMs,
+                        ),
+                    )
+                }
+            }.onSuccess {
+                setBanner("Imported ${payload.vehicles.size} vehicles and ${payload.sessions.size} sessions.")
+            }.onFailure { err ->
+                setBanner("Import failed: ${err.localizedMessage ?: "Database constraint error"}")
             }
-            payload.sessions.forEach { s ->
-                dao.upsertSession(
-                    DiagnosticSessionEntity(
-                        id = s.id,
-                        vehicleId = s.vehicleId,
-                        dtcCode = s.dtcCode,
-                        dtcTitle = s.dtcTitle,
-                        severity = s.severity,
-                        stftB1Pct = s.stftB1Pct,
-                        ltftB1Pct = s.ltftB1Pct,
-                        coolantWarmC = s.coolantWarmC,
-                        chargingV = s.chargingV,
-                        healthScore = s.healthScore,
-                        notes = s.notes,
-                        createdAtEpochMs = s.createdAtEpochMs,
-                    ),
-                )
-            }
-            payload.inspections.forEach { ins ->
-                inspectionDao.upsertInspection(
-                    BayInspectionEntity(
-                        id = ins.id,
-                        vehicleId = ins.vehicleId,
-                        mode = ins.mode,
-                        findingName = ins.findingName,
-                        severity = ins.severity,
-                        notes = ins.notes,
-                        createdAtEpochMs = ins.createdAtEpochMs,
-                    ),
-                )
-            }
-            setBanner("Imported ${payload.vehicles.size} vehicles and ${payload.sessions.size} sessions.")
         }
     }
 
     private fun runAiBayTriage() {
         val snapshot = uiState.value
         if (!snapshot.entitlement.isPro) {
+            savedStateHandle[KEY_SHOW_PAYWALL] = true
             workState.update { it.copy(showPaywall = true) }
             return
         }
@@ -593,6 +656,7 @@ class BayScopeViewModel(
 
     private fun syncGarageToCloud() {
         if (!uiState.value.entitlement.isPro) {
+            savedStateHandle[KEY_SHOW_PAYWALL] = true
             workState.update { it.copy(showPaywall = true) }
             return
         }
@@ -601,6 +665,19 @@ class BayScopeViewModel(
 
     private fun setBanner(msg: String) {
         workState.update { it.copy(bannerMessage = msg) }
+    }
+
+    companion object {
+        private const val KEY_DTC_INPUT = "dtc_input"
+        private const val KEY_SESSION_NOTE = "session_note"
+        private const val KEY_ATLAS_MODE = "atlas_mode"
+        private const val KEY_FLUID_ID = "fluid_id"
+        private const val KEY_PLUG_ID = "plug_id"
+        private const val KEY_BELT_ID = "belt_id"
+        private const val KEY_LOG_FILTER = "log_filter"
+        private const val KEY_TRIAGE_DTC = "triage_dtc"
+        private const val KEY_TRIAGE_OBS = "triage_obs"
+        private const val KEY_SHOW_PAYWALL = "show_paywall"
     }
 }
 
@@ -631,10 +708,11 @@ private fun BayInspectionEntity.toBackup() = BackupInspectionRecord(
 
 class BayScopeViewModelFactory(private val application: BayScopeApplication) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         val c = application.container
         return BayScopeViewModel(
             application = application,
+            savedStateHandle = extras.createSavedStateHandle(),
             dao = c.database.bayScopeDao(),
             inspectionDao = c.database.bayInspectionDao(),
             preferencesRepository = c.preferencesRepository,

@@ -348,6 +348,7 @@ private fun DualBankAndFindings(
             text = "Dual-Bank V6/V8 Trim Comparison",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
         )
         Switch(
             checked = ff.hasDualBank,
@@ -373,6 +374,7 @@ private fun DualBankAndFindings(
                         text = finding.category,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
                     )
                     Text(
                         text = finding.metricReadout,
@@ -437,7 +439,12 @@ private fun TrimSliderRow(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
             Text(
                 text = displayOverride ?: "${String.format(Locale.US, "%+.1f", value)}$unit",
                 style = MaterialTheme.typography.labelLarge,

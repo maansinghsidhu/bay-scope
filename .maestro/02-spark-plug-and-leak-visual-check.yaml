@@ -1,0 +1,42 @@
+appId: com.northfield.bayscope
+---
+- launchApp:
+    clearState: false
+- tapOn:
+    id: "nav_atlas"
+- assertVisible:
+    id: "fluid_leak_wheel_canvas"
+- scrollUntilVisible:
+    element:
+      id: "leak_chip_coolant"
+    direction: DOWN
+- tapOn:
+    id: "leak_chip_coolant"
+- scrollUntilVisible:
+    element:
+      id: "selected_fluid_title"
+    direction: UP
+- assertVisible:
+    text: "Coolant / Antifreeze"
+- takeScreenshot: "02-fluid-leak-wheel"
+- scrollUntilVisible:
+    element:
+      id: "atlas_mode_SPARK_PLUGS"
+    direction: UP
+- tapOn:
+    id: "atlas_mode_SPARK_PLUGS"
+- assertVisible:
+    id: "spark_plug_canvas"
+- scrollUntilVisible:
+    element:
+      id: "plug_chip_oil_fouled"
+    direction: DOWN
+- tapOn:
+    id: "plug_chip_oil_fouled"
+- scrollUntilVisible:
+    element:
+      id: "selected_plug_title"
+    direction: UP
+- assertVisible:
+    text: "Wet Glossy Oil Fouling"
+- takeScreenshot: "02-spark-plug-comparator"
